@@ -39,6 +39,15 @@
 				<span v-else>{{ config.outputDir }}</span>
 			</dd>
 
+			<dt>Build URL</dt>
+			<dd>
+				<span v-if = "config.hasBuild && configBuildUrl">
+					<a :href = "configBuildUrl" target = "_blank">{{ configBuildUrl }}</a>
+					(<a href = "https://jamesread.github.io/StencilBox/config/build_urls.html">Docs</a>)
+				</span>
+				<span v-else class = "subtle">No build yet</span>
+			</dd>
+
 			<dt>Repos</dt>
 			<dd>
 				<span v-if = "config.repos.length == 0" class = "subtle">No repos defined</span>
@@ -166,6 +175,7 @@
 	import Section from 'picocrank/vue/components/Section.vue';
 	import ReadOnlyTextArea from 'picocrank/vue/components/ReadOnlyTextArea.vue';
 	import BuildHistory from './BuildHistory.vue';
+	import { builtPageUrl } from '../../scripts/buildUrl.js';
 
 	const props = defineProps({
 		name: {
@@ -194,6 +204,7 @@
 
 	const lastBuildUpdate = ref(null);
 	const isClearingCache = ref(false);
+	const configBuildUrl = computed(() => builtPageUrl(config.value?.externalUrl, config.value?.outputDir));
 
 	function buildLogStorageKey(configName) {
 		return BUILD_LOG_STORAGE_PREFIX + configName;
@@ -302,13 +313,15 @@
 		}
 	}
 
-	async function loadConfig() {
+	async function loadConfig({ keepLog = false } = {}) {
 		try {
 			const response = await window.client.getBuildConfig({
 				configName: props.name
 			});
 			config.value = response.buildConfig;
-			loadBuildLogFromStorage(config.value.name);
+			if (!keepLog) {
+				loadBuildLogFromStorage(config.value.name);
+			}
 		} catch (error) {
 			console.error('Error loading build config:', error);
 		}
@@ -372,12 +385,12 @@
 		lastBuildUpdate.value = update;
 
 		appendBuildLogLine(update.status);
-
-		console.log('Build update:', update);
 		updateBuildUrl();
 
-		if (update.isComplete && historyComponent.value) {
-			historyComponent.value.refresh();
+		if (update.isComplete) {
+			historyComponent.value?.refresh();
+			// The Build URL above changes from "No build yet" once there is a build.
+			loadConfig({ keepLog: true });
 		}
 	}
 
@@ -385,12 +398,9 @@
 		if (!lastBuildUpdate.value) {
 			return;
 		}
-		if (lastBuildUpdate.value.buildUrlBase === '') {
-			const l = window.location;
-			lastBuildUpdate.value.buildUrl = l.origin + '/' + lastBuildUpdate.value.relativePath;
-		} else {
-			lastBuildUpdate.value.buildUrl = lastBuildUpdate.value.buildUrlBase + '/' + lastBuildUpdate.value.relativePath;
-		}
+		const base = lastBuildUpdate.value.buildUrlBase;
+		const rel = lastBuildUpdate.value.relativePath;
+		lastBuildUpdate.value.buildUrl = builtPageUrl(base ? base + '/' + rel : '', rel);
 	}
 </script>
 

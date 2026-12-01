@@ -49,7 +49,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue';
+import { ref, computed, onMounted, nextTick, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import logo from '../images/logo.png';
@@ -73,7 +73,7 @@ const currentVersion = ref('');
 
 const { appStatus } = useAppStatus();
 const isLoggedIn = computed(() => Boolean(appStatus.value?.isLoggedIn));
-const currentUsername = computed(() => appStatus.value?.username || '');
+const currentUsername = computed(() => appStatus.value?.displayName || appStatus.value?.username || '');
 
 function goHome() {
 	router.push({ name: 'welcome' });
@@ -82,6 +82,18 @@ function goHome() {
 function goAccount() {
 	router.push({ name: 'myAccount' });
 }
+
+// System Details carries a badge with the number of open health issues (error and warning).
+// addRouterLink replaces a link with the same name in place, so the badge can be refreshed alone.
+function addSystemDetailsLink() {
+	navigation.value?.addRouterLink('systemDetails', null, { count: appStatus.value?.openHealthIssues || null });
+}
+
+watch(() => appStatus.value?.openHealthIssues, () => {
+	if (isLoggedIn.value) {
+		addSystemDetailsLink();
+	}
+});
 
 function buildNavigation() {
 	const nav = navigation.value;
@@ -94,7 +106,7 @@ function buildNavigation() {
 	nav.addRouterLink('buildConfigList');
 	nav.addRouterLink('templateList');
 	nav.addRouterLink('dataFileList');
-	nav.addRouterLink('systemDetails');
+	addSystemDetailsLink();
 
 	if (canAccessControlPanelFromStatus(appStatus.value)) {
 		nav.addRouterLink('controlPanel');

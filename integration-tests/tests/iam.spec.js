@@ -1,5 +1,5 @@
 import assert from 'node:assert'
-import { Builder, By, until } from 'selenium-webdriver'
+import { Builder, By, Key, until } from 'selenium-webdriver'
 import chrome from 'selenium-webdriver/chrome.js'
 
 const base = process.env.STENCILBOX_BASE_URL || 'http://localhost:18080'
@@ -74,6 +74,35 @@ describe('StencilBox IAM', function () {
       await driver.get(base + path)
       await waitForText(driver, expected)
     }
+  })
+
+  it('shows the external URL base and health issues on the System page', async function () {
+    await driver.get(base + '/webui/system')
+    await waitForText(driver, /External URL base/)
+    const run = await driver.wait(until.elementLocated(By.xpath('//button[contains(., "Run checks")]')), 10000)
+    await run.click()
+    await waitForText(driver, /"admin" user still has the default password/)
+  })
+
+  it('sets a display name that is shown in the header', async function () {
+    const setName = async (value) => {
+      await driver.get(base + '/webui/account')
+      const input = await driver.wait(until.elementLocated(By.css('#display-name')), 10000)
+      await driver.wait(until.elementIsVisible(input), 10000)
+      // clear() does not fire the input event Vue listens for.
+      await input.sendKeys(Key.chord(Key.CONTROL, 'a'), Key.DELETE)
+      if (value) {
+        await input.sendKeys(value)
+      }
+      await driver.findElement(By.xpath('//button[@type="submit"][contains(., "Save")]')).click()
+      await waitForText(driver, value ? /Display name saved/ : /Display name cleared/)
+    }
+
+    await setName('Integration Tester')
+    const header = await driver.findElement(By.css('header'))
+    await driver.wait(async () => /Integration Tester/.test(await header.getText()), 10000)
+
+    await setName('')
   })
 
   it('creates an API key limited to one build config', async function () {

@@ -33,10 +33,13 @@ type AuthLayer struct {
 
 	// secureCookies is "true", "false" or "" (decide per request from the scheme).
 	secureCookies string
+
+	// jwt is where a single sign-on JWT comes from (auth.jwt), for the SSO opt-out.
+	jwt jwtSources
 }
 
 // NewAuthLayer wires armature-iam Connect auth. authYAML is the config.yaml "auth" block
-// (JWT, trusted headers, mTLS); JWT users are auto-created on first login.
+// (JWT, trusted headers, mTLS); JWT users are auto-created on first login (single sign-on).
 func NewAuthLayer(st store.Store, authYAML map[string]any) (*AuthLayer, error) {
 	devDisable := os.Getenv("STENCILBOX_DEV_DISABLE_AUTH") == "true"
 	if devDisable {
@@ -61,7 +64,17 @@ func NewAuthLayer(st store.Store, authYAML map[string]any) (*AuthLayer, error) {
 		Layer:         inner,
 		Store:         st,
 		secureCookies: strings.ToLower(strings.TrimSpace(os.Getenv("STENCILBOX_SECURE_COOKIES"))),
+		jwt:           jwtSourcesFromAuthYAML(authYAML),
 	}, nil
+}
+
+// WrapHandler authenticates Connect requests. It drops the JWT when the browser has opted out
+// of SSO (see SSOOptOutCookieName), since armature-iam checks JWTs before the session cookie.
+func (a *AuthLayer) WrapHandler(in http.Handler) http.Handler {
+	authed := a.Layer.WrapHandler(in)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		authed.ServeHTTP(w, a.jwt.stripJWTIfOptedOut(r))
+	})
 }
 
 // SessionCookie returns the Set-Cookie for a new session. The cookie is Secure when the request

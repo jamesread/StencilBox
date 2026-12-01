@@ -16,6 +16,8 @@
 			<dl class="meta-grid">
 				<dt>User ID</dt>
 				<dd>{{ user.id }}</dd>
+				<dt>Display name</dt>
+				<dd>{{ user.displayName || '—' }}</dd>
 				<dt>Created by</dt>
 				<dd>{{ user.createdBy || '—' }}</dd>
 				<dt>Password login</dt>

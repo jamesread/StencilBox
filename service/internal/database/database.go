@@ -23,7 +23,7 @@ import (
 
 // RequiredMigration is the newest sql-migrate id this binary depends on. Bump it in the same
 // change that adds a migration the code needs.
-const RequiredMigration = "4.buildconfigs-manage.sql"
+const RequiredMigration = "6.display-name.sql"
 
 // DefaultFilename is the database file created next to config.yaml.
 const DefaultFilename = "stencilbox.db"

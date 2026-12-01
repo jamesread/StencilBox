@@ -56,17 +56,17 @@ func TestWebuiBuildConfigURL(t *testing.T) {
 
 func TestGetWebuiUrlBase(t *testing.T) {
 	t.Setenv("STENCILBOX_WEBUI_URL_BASE", "https://stencilbox.example.com/")
-	got := getWebuiUrlBase()
+	got := WebuiUrlBase()
 	want := "https://stencilbox.example.com"
 	if got != want {
-		t.Fatalf("getWebuiUrlBase() = %q, want %q", got, want)
+		t.Fatalf("WebuiUrlBase() = %q, want %q", got, want)
 	}
 }
 
 func TestGetWebuiUrlBaseUnset(t *testing.T) {
 	t.Setenv("STENCILBOX_WEBUI_URL_BASE", "")
-	got := getWebuiUrlBase()
+	got := WebuiUrlBase()
 	if got != "" {
-		t.Fatalf("getWebuiUrlBase() = %q, want empty", got)
+		t.Fatalf("WebuiUrlBase() = %q, want empty", got)
 	}
 }

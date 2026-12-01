@@ -94,4 +94,12 @@ describe('StencilBox build configs and data files', function () {
     const reloaded = await visible(driver, '.yaml-editor textarea')
     await driver.wait(async () => /StencilBox/.test(await reloaded.getAttribute('value')), 10000)
   })
+
+  it('lists the new build config with its built page', async function () {
+    await driver.get(base + '/webui/build-configs')
+    await waitForText(driver, new RegExp(name))
+    await waitForText(driver, /Built page/i)
+    // Editing the data file above rebuilt it automatically; until then this says "No build yet".
+    await waitForText(driver, /https?:\/\/\S+\/ui-site-\d+|No build yet/)
+  })
 })

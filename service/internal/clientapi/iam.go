@@ -293,8 +293,14 @@ func (c *ClientApi) Logout(ctx context.Context, req *connect.Request[pb.LogoutRe
 		}
 	}
 	res := connect.NewResponse(&pb.LogoutResponse{Success: true})
-	cookie := c.auth.ClearCookie(reqctx.HttpRequest(ctx), req.Header())
+	httpReq := reqctx.HttpRequest(ctx)
+	cookie := c.auth.ClearCookie(httpReq, req.Header())
 	res.Header().Add("Set-Cookie", cookie.String())
+	// Signed in by a proxy JWT (eg Cloudflare Access): ignore it from now on, or the next
+	// request would sign the user straight back in.
+	if optOut, ok := c.auth.SSOOptOutCookie(httpReq, req.Header()); ok {
+		res.Header().Add("Set-Cookie", optOut.String())
+	}
 	return res, nil
 }
 
@@ -365,10 +371,11 @@ func (c *ClientApi) GetUsers(ctx context.Context, _ *connect.Request[pb.GetUsers
 	if err != nil {
 		return nil, internalErr("list users", err)
 	}
+	names := c.displayNames(ctx)
 	users := make([]*pb.IamUser, 0, len(rows))
 	for i := range rows {
-		// Pickers only need id and username; details stay behind users.view on GetUser.
-		users = append(users, &pb.IamUser{Id: toInt32(rows[i].ID), Username: rows[i].Username})
+		// Pickers only need id, username and display name; details stay behind users.view on GetUser.
+		users = append(users, &pb.IamUser{Id: toInt32(rows[i].ID), Username: rows[i].Username, DisplayName: names[rows[i].ID]})
 	}
 	return connect.NewResponse(&pb.GetUsersResponse{Users: users}), nil
 }
@@ -382,7 +389,9 @@ func (c *ClientApi) GetUser(ctx context.Context, req *connect.Request[pb.GetUser
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&pb.GetUserResponse{User: iamUserToProto(user)}), nil
+	pbUser := iamUserToProto(user)
+	pbUser.DisplayName = c.displayNameOf(ctx, user.ID)
+	return connect.NewResponse(&pb.GetUserResponse{User: pbUser}), nil
 }
 
 func loadUser(ctx context.Context, st store.Store, id int) (*store.UserAccountRow, error) {
