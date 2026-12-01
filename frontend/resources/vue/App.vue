@@ -73,7 +73,7 @@ const currentVersion = ref('');
 
 const { appStatus } = useAppStatus();
 const isLoggedIn = computed(() => Boolean(appStatus.value?.isLoggedIn));
-const currentUsername = computed(() => appStatus.value?.username || '');
+const currentUsername = computed(() => appStatus.value?.displayName || appStatus.value?.username || '');
 
 function goHome() {
 	router.push({ name: 'welcome' });

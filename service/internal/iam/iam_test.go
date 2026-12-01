@@ -30,6 +30,7 @@ func TestRequiredPermission(t *testing.T) {
 	assert.Equal(t, rbac.PermissionRbacManage, RequiredPermission(clientapiconnect.StencilBoxApiServiceSetUserGroupRbacRolesProcedure))
 	assert.Equal(t, rbac.PermissionAppAccess, RequiredPermission(clientapiconnect.StencilBoxApiServiceGetUsersProcedure), "pickers")
 	assert.Equal(t, PermissionBuildsRun, RequiredPermission(clientapiconnect.StencilBoxApiServiceStartBuildProcedure))
+	assert.Equal(t, PermissionSystemHealth, RequiredPermission(clientapiconnect.StencilBoxApiServiceListHealthIssuesProcedure))
 	assert.Equal(t, rbac.PermissionAppAccess, RequiredPermission(clientapiconnect.StencilBoxApiServiceInitProcedure), "unlisted")
 }
 

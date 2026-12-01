@@ -155,6 +155,21 @@ export declare type BuildConfig = Message<"StencilBox.clientapi.v1.BuildConfig">
    * @generated from field: string datafiles_path = 10;
    */
   datafilesPath: string;
+
+  /**
+   * Fully external URL of the built page: STENCILBOX_BUILD_URL_BASE + "/" + output_dir. Empty
+   * when the base is not set (the web UI then uses its own address).
+   *
+   * @generated from field: string external_url = 11;
+   */
+  externalUrl: string;
+
+  /**
+   * true once the output directory holds a build.
+   *
+   * @generated from field: bool has_build = 12;
+   */
+  hasBuild: boolean;
 };
 
 /**
@@ -350,6 +365,27 @@ export declare type GetStatusResponse = Message<"StencilBox.clientapi.v1.GetStat
    * @generated from field: bool database_enabled = 13;
    */
   databaseEnabled: boolean;
+
+  /**
+   * External URL base for built pages (STENCILBOX_BUILD_URL_BASE); empty when not set.
+   *
+   * @generated from field: string build_url_base = 14;
+   */
+  buildUrlBase: string;
+
+  /**
+   * External URL base for the web UI (STENCILBOX_WEBUI_URL_BASE); empty when not set.
+   *
+   * @generated from field: string webui_url_base = 15;
+   */
+  webuiUrlBase: string;
+
+  /**
+   * The caller's display name; empty when not set (show username instead).
+   *
+   * @generated from field: string display_name = 16;
+   */
+  displayName: string;
 };
 
 /**
@@ -560,6 +596,11 @@ export declare type GetCurrentUserResponse = Message<"StencilBox.clientapi.v1.Ge
    * @generated from field: bool is_authenticated = 2;
    */
   isAuthenticated: boolean;
+
+  /**
+   * @generated from field: string display_name = 3;
+   */
+  displayName: string;
 };
 
 /**
@@ -2180,6 +2221,286 @@ export declare type DeleteApiKeyResponse = Message<"StencilBox.clientapi.v1.Dele
 export declare const DeleteApiKeyResponseSchema: GenMessage<DeleteApiKeyResponse>;
 
 /**
+ * The caller's own display name, shown in the header instead of their username.
+ *
+ * @generated from message StencilBox.clientapi.v1.SetDisplayNameRequest
+ */
+export declare type SetDisplayNameRequest = Message<"StencilBox.clientapi.v1.SetDisplayNameRequest"> & {
+  /**
+   * Trimmed; at most 64 characters, no control characters; empty clears it.
+   *
+   * @generated from field: string display_name = 1;
+   */
+  displayName: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.SetDisplayNameRequest.
+ * Use `create(SetDisplayNameRequestSchema)` to create a new message.
+ */
+export declare const SetDisplayNameRequestSchema: GenMessage<SetDisplayNameRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.SetDisplayNameResponse
+ */
+export declare type SetDisplayNameResponse = Message<"StencilBox.clientapi.v1.SetDisplayNameResponse"> & {
+  /**
+   * As saved.
+   *
+   * @generated from field: string display_name = 1;
+   */
+  displayName: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.SetDisplayNameResponse.
+ * Use `create(SetDisplayNameResponseSchema)` to create a new message.
+ */
+export declare const SetDisplayNameResponseSchema: GenMessage<SetDisplayNameResponse>;
+
+/**
+ * An issue found by a health check (github.com/jamesread/armature-health).
+ *
+ * @generated from message StencilBox.clientapi.v1.HealthIssue
+ */
+export declare type HealthIssue = Message<"StencilBox.clientapi.v1.HealthIssue"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * @generated from field: string check_id = 2;
+   */
+  checkId: string;
+
+  /**
+   * @generated from field: string check_title = 3;
+   */
+  checkTitle: string;
+
+  /**
+   * @generated from field: string issue_key = 4;
+   */
+  issueKey: string;
+
+  /**
+   * "info", "warning" or "error".
+   *
+   * @generated from field: string severity = 5;
+   */
+  severity: string;
+
+  /**
+   * @generated from field: string title = 6;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string detail = 7;
+   */
+  detail: string;
+
+  /**
+   * Web UI path where the problem can be fixed; empty when none.
+   *
+   * @generated from field: string link = 8;
+   */
+  link: string;
+
+  /**
+   * @generated from field: int64 first_seen_unix = 9;
+   */
+  firstSeenUnix: bigint;
+
+  /**
+   * @generated from field: int64 last_seen_unix = 10;
+   */
+  lastSeenUnix: bigint;
+
+  /**
+   * @generated from field: int32 occurrences = 11;
+   */
+  occurrences: number;
+
+  /**
+   * 0 while open.
+   *
+   * @generated from field: int64 resolved_at_unix = 12;
+   */
+  resolvedAtUnix: bigint;
+
+  /**
+   * 0 when not acknowledged.
+   *
+   * @generated from field: int64 acknowledged_at_unix = 13;
+   */
+  acknowledgedAtUnix: bigint;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.HealthIssue.
+ * Use `create(HealthIssueSchema)` to create a new message.
+ */
+export declare const HealthIssueSchema: GenMessage<HealthIssue>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.HealthCheckStatus
+ */
+export declare type HealthCheckStatus = Message<"StencilBox.clientapi.v1.HealthCheckStatus"> & {
+  /**
+   * @generated from field: string check_id = 1;
+   */
+  checkId: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * 0 when the check has not run yet.
+   *
+   * @generated from field: int64 last_run_unix = 3;
+   */
+  lastRunUnix: bigint;
+
+  /**
+   * @generated from field: int64 duration_ms = 4;
+   */
+  durationMs: bigint;
+
+  /**
+   * "ok", "failed" or "pending".
+   *
+   * @generated from field: string status = 5;
+   */
+  status: string;
+
+  /**
+   * @generated from field: string error = 6;
+   */
+  error: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.HealthCheckStatus.
+ * Use `create(HealthCheckStatusSchema)` to create a new message.
+ */
+export declare const HealthCheckStatusSchema: GenMessage<HealthCheckStatus>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.ListHealthIssuesRequest
+ */
+export declare type ListHealthIssuesRequest = Message<"StencilBox.clientapi.v1.ListHealthIssuesRequest"> & {
+  /**
+   * @generated from field: bool include_resolved = 1;
+   */
+  includeResolved: boolean;
+
+  /**
+   * @generated from field: bool include_acknowledged = 2;
+   */
+  includeAcknowledged: boolean;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.ListHealthIssuesRequest.
+ * Use `create(ListHealthIssuesRequestSchema)` to create a new message.
+ */
+export declare const ListHealthIssuesRequestSchema: GenMessage<ListHealthIssuesRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.ListHealthIssuesResponse
+ */
+export declare type ListHealthIssuesResponse = Message<"StencilBox.clientapi.v1.ListHealthIssuesResponse"> & {
+  /**
+   * @generated from field: repeated StencilBox.clientapi.v1.HealthIssue issues = 1;
+   */
+  issues: HealthIssue[];
+
+  /**
+   * @generated from field: repeated StencilBox.clientapi.v1.HealthCheckStatus checks = 2;
+   */
+  checks: HealthCheckStatus[];
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.ListHealthIssuesResponse.
+ * Use `create(ListHealthIssuesResponseSchema)` to create a new message.
+ */
+export declare const ListHealthIssuesResponseSchema: GenMessage<ListHealthIssuesResponse>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.RunHealthChecksRequest
+ */
+export declare type RunHealthChecksRequest = Message<"StencilBox.clientapi.v1.RunHealthChecksRequest"> & {
+  /**
+   * Empty runs every check.
+   *
+   * @generated from field: string check_id = 1;
+   */
+  checkId: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.RunHealthChecksRequest.
+ * Use `create(RunHealthChecksRequestSchema)` to create a new message.
+ */
+export declare const RunHealthChecksRequestSchema: GenMessage<RunHealthChecksRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.RunHealthChecksResponse
+ */
+export declare type RunHealthChecksResponse = Message<"StencilBox.clientapi.v1.RunHealthChecksResponse"> & {
+  /**
+   * @generated from field: repeated StencilBox.clientapi.v1.HealthCheckStatus checks = 1;
+   */
+  checks: HealthCheckStatus[];
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.RunHealthChecksResponse.
+ * Use `create(RunHealthChecksResponseSchema)` to create a new message.
+ */
+export declare const RunHealthChecksResponseSchema: GenMessage<RunHealthChecksResponse>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
+ */
+export declare type AcknowledgeHealthIssueRequest = Message<"StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest"> & {
+  /**
+   * @generated from field: int64 id = 1;
+   */
+  id: bigint;
+
+  /**
+   * false un-acknowledges.
+   *
+   * @generated from field: bool acknowledged = 2;
+   */
+  acknowledged: boolean;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest.
+ * Use `create(AcknowledgeHealthIssueRequestSchema)` to create a new message.
+ */
+export declare const AcknowledgeHealthIssueRequestSchema: GenMessage<AcknowledgeHealthIssueRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
+ */
+export declare type AcknowledgeHealthIssueResponse = Message<"StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse"> & {
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse.
+ * Use `create(AcknowledgeHealthIssueResponseSchema)` to create a new message.
+ */
+export declare const AcknowledgeHealthIssueResponseSchema: GenMessage<AcknowledgeHealthIssueResponse>;
+
+/**
  * @generated from service StencilBox.clientapi.v1.StencilBoxApiService
  */
 export declare const StencilBoxApiService: GenService<{
@@ -2535,5 +2856,36 @@ export declare const StencilBoxApiService: GenService<{
     input: typeof DeleteApiKeyRequestSchema;
     output: typeof DeleteApiKeyResponseSchema;
   },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName
+   */
+  setDisplayName: {
+    methodKind: "unary";
+    input: typeof SetDisplayNameRequestSchema;
+    output: typeof SetDisplayNameResponseSchema;
+  },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues
+   */
+  listHealthIssues: {
+    methodKind: "unary";
+    input: typeof ListHealthIssuesRequestSchema;
+    output: typeof ListHealthIssuesResponseSchema;
+  },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks
+   */
+  runHealthChecks: {
+    methodKind: "unary";
+    input: typeof RunHealthChecksRequestSchema;
+    output: typeof RunHealthChecksResponseSchema;
+  },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue
+   */
+  acknowledgeHealthIssue: {
+    methodKind: "unary";
+    input: typeof AcknowledgeHealthIssueRequestSchema;
+    output: typeof AcknowledgeHealthIssueResponseSchema;
+  },
 }>;
-

@@ -44,6 +44,7 @@ import { ref, onMounted, watch } from 'vue';
 import Section from 'picocrank/vue/components/Section.vue';
 import Table from 'picocrank/vue/components/Table.vue';
 import { HistoryIcon } from '@hugeicons/core-free-icons';
+import { builtPageUrl } from '../../scripts/buildUrl.js';
 
 const props = defineProps({
 	configName: {
@@ -128,9 +129,8 @@ async function loadHistory() {
 			const processed = { ...entry };
 
 			// If buildUrl is empty but we have outputDir, construct it
-			if (!processed.buildUrl && props.outputDir) {
-				const l = window.location;
-				processed.buildUrl = l.origin + '/' + props.outputDir;
+			if (!processed.buildUrl) {
+				processed.buildUrl = builtPageUrl('', props.outputDir);
 			}
 
 			return processed;

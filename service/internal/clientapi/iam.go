@@ -293,8 +293,14 @@ func (c *ClientApi) Logout(ctx context.Context, req *connect.Request[pb.LogoutRe
 		}
 	}
 	res := connect.NewResponse(&pb.LogoutResponse{Success: true})
-	cookie := c.auth.ClearCookie(reqctx.HttpRequest(ctx), req.Header())
+	httpReq := reqctx.HttpRequest(ctx)
+	cookie := c.auth.ClearCookie(httpReq, req.Header())
 	res.Header().Add("Set-Cookie", cookie.String())
+	// Signed in by a proxy JWT (eg Cloudflare Access): ignore it from now on, or the next
+	// request would sign the user straight back in.
+	if optOut, ok := c.auth.SSOOptOutCookie(httpReq, req.Header()); ok {
+		res.Header().Add("Set-Cookie", optOut.String())
+	}
 	return res, nil
 }
 

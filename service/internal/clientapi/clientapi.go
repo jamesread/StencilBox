@@ -23,6 +23,7 @@ import (
 	"github.com/jamesread/StencilBox/internal/generator"
 	"github.com/jamesread/StencilBox/internal/iam"
 	"github.com/jamesread/StencilBox/internal/watcher"
+	armhealth "github.com/jamesread/armature-health/v2"
 	"github.com/jamesread/armature-iam/rbac"
 	"github.com/jamesread/golure/pkg/dirs"
 	log "github.com/sirupsen/logrus"
@@ -36,6 +37,7 @@ type ClientApi struct {
 	buildHistory  map[string][]*pb.BuildHistoryEntry // config name -> history entries
 	auth          *iam.AuthLayer                     // IAM store and auth middleware (nil in some tests)
 	iamDB         *sql.DB                            // database behind auth.Store
+	health        *armhealth.Service                 // background health checks (nil until StartHealthChecks)
 	buildCancel   context.CancelFunc                 // aborts automatic builds when shutdown times out
 	watcherCtx    context.Context
 	buildCtx      context.Context // parent context for automatic builds
@@ -364,6 +366,8 @@ func (c *ClientApi) GetBuildConfigs(ctx context.Context, req *connect.Request[pb
 			Filename:     bc.Filename,
 			Path:         bc.Path,
 			ErrorMessage: bc.ErrorMessage,
+			ExternalUrl:  externalBuildURL(bc.OutputDir),
+			HasBuild:     hasBuild(c.BaseOutputDir, bc.OutputDir),
 		})
 	}
 
@@ -425,6 +429,7 @@ func (c *ClientApi) GetStatus(ctx context.Context, req *connect.Request[pb.GetSt
 	response.RbacPermissions = c.rbacPermissionNames(ctx, au)
 	response.RbacIsSuperuser = au.RBAC != nil && au.RBAC.IsSuperuser
 	response.AdminUsesDefaultPassword = response.RbacIsSuperuser && c.defaultAdminPassword.Load()
+	response.DisplayName = c.displayNameOf(ctx, au.User.ID)
 
 	if au.HasPermission(rbac.PermissionAppAccess) {
 		dir, _ := buildconfigs.GetConfigDir()
@@ -432,6 +437,8 @@ func (c *ClientApi) GetStatus(ctx context.Context, req *connect.Request[pb.GetSt
 		response.TemplatesPath = templateDirsString()
 		response.BuildConfigsDir = dir
 		response.CustomTemplatesPath = generator.CustomTemplatesDir()
+		response.BuildUrlBase = generator.BuildUrlBase()
+		response.WebuiUrlBase = generator.WebuiUrlBase()
 	}
 
 	return connect.NewResponse(response), nil
@@ -487,6 +494,8 @@ func (c *ClientApi) GetBuildConfig(ctx context.Context, req *connect.Request[pb.
 			OutputDir:     buildConfig.OutputDir,
 			Datafiles:     buildConfig.Datafiles,
 			Repos:         c.getReposForBuildConfig(buildConfig.Name),
+			ExternalUrl:   externalBuildURL(buildConfig.OutputDir),
+			HasBuild:      hasBuild(c.BaseOutputDir, buildConfig.OutputDir),
 		}
 
 		return connect.NewResponse(response), nil
@@ -614,6 +623,7 @@ func (c *ClientApi) GetCurrentUser(ctx context.Context, req *connect.Request[pb.
 	if au := authUser(ctx); au != nil {
 		response.IsAuthenticated = true
 		response.Username = au.User.Username
+		response.DisplayName = c.displayNameOf(ctx, au.User.ID)
 	}
 
 	return connect.NewResponse(response), nil

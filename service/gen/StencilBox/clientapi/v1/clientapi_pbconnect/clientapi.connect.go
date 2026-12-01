@@ -165,6 +165,18 @@ const (
 	// StencilBoxApiServiceDeleteApiKeyProcedure is the fully-qualified name of the
 	// StencilBoxApiService's DeleteApiKey RPC.
 	StencilBoxApiServiceDeleteApiKeyProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/DeleteApiKey"
+	// StencilBoxApiServiceSetDisplayNameProcedure is the fully-qualified name of the
+	// StencilBoxApiService's SetDisplayName RPC.
+	StencilBoxApiServiceSetDisplayNameProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/SetDisplayName"
+	// StencilBoxApiServiceListHealthIssuesProcedure is the fully-qualified name of the
+	// StencilBoxApiService's ListHealthIssues RPC.
+	StencilBoxApiServiceListHealthIssuesProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/ListHealthIssues"
+	// StencilBoxApiServiceRunHealthChecksProcedure is the fully-qualified name of the
+	// StencilBoxApiService's RunHealthChecks RPC.
+	StencilBoxApiServiceRunHealthChecksProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/RunHealthChecks"
+	// StencilBoxApiServiceAcknowledgeHealthIssueProcedure is the fully-qualified name of the
+	// StencilBoxApiService's AcknowledgeHealthIssue RPC.
+	StencilBoxApiServiceAcknowledgeHealthIssueProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/AcknowledgeHealthIssue"
 )
 
 // StencilBoxApiServiceClient is a client for the StencilBox.clientapi.v1.StencilBoxApiService
@@ -214,6 +226,10 @@ type StencilBoxApiServiceClient interface {
 	CreateApiKey(context.Context, *connect.Request[v1.CreateApiKeyRequest]) (*connect.Response[v1.CreateApiKeyResponse], error)
 	UpdateApiKey(context.Context, *connect.Request[v1.UpdateApiKeyRequest]) (*connect.Response[v1.UpdateApiKeyResponse], error)
 	DeleteApiKey(context.Context, *connect.Request[v1.DeleteApiKeyRequest]) (*connect.Response[v1.DeleteApiKeyResponse], error)
+	SetDisplayName(context.Context, *connect.Request[v1.SetDisplayNameRequest]) (*connect.Response[v1.SetDisplayNameResponse], error)
+	ListHealthIssues(context.Context, *connect.Request[v1.ListHealthIssuesRequest]) (*connect.Response[v1.ListHealthIssuesResponse], error)
+	RunHealthChecks(context.Context, *connect.Request[v1.RunHealthChecksRequest]) (*connect.Response[v1.RunHealthChecksResponse], error)
+	AcknowledgeHealthIssue(context.Context, *connect.Request[v1.AcknowledgeHealthIssueRequest]) (*connect.Response[v1.AcknowledgeHealthIssueResponse], error)
 }
 
 // NewStencilBoxApiServiceClient constructs a client for the
@@ -492,6 +508,30 @@ func NewStencilBoxApiServiceClient(httpClient connect.HTTPClient, baseURL string
 			connect.WithSchema(stencilBoxApiServiceMethods.ByName("DeleteApiKey")),
 			connect.WithClientOptions(opts...),
 		),
+		setDisplayName: connect.NewClient[v1.SetDisplayNameRequest, v1.SetDisplayNameResponse](
+			httpClient,
+			baseURL+StencilBoxApiServiceSetDisplayNameProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("SetDisplayName")),
+			connect.WithClientOptions(opts...),
+		),
+		listHealthIssues: connect.NewClient[v1.ListHealthIssuesRequest, v1.ListHealthIssuesResponse](
+			httpClient,
+			baseURL+StencilBoxApiServiceListHealthIssuesProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("ListHealthIssues")),
+			connect.WithClientOptions(opts...),
+		),
+		runHealthChecks: connect.NewClient[v1.RunHealthChecksRequest, v1.RunHealthChecksResponse](
+			httpClient,
+			baseURL+StencilBoxApiServiceRunHealthChecksProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("RunHealthChecks")),
+			connect.WithClientOptions(opts...),
+		),
+		acknowledgeHealthIssue: connect.NewClient[v1.AcknowledgeHealthIssueRequest, v1.AcknowledgeHealthIssueResponse](
+			httpClient,
+			baseURL+StencilBoxApiServiceAcknowledgeHealthIssueProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("AcknowledgeHealthIssue")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -541,6 +581,10 @@ type stencilBoxApiServiceClient struct {
 	createApiKey                 *connect.Client[v1.CreateApiKeyRequest, v1.CreateApiKeyResponse]
 	updateApiKey                 *connect.Client[v1.UpdateApiKeyRequest, v1.UpdateApiKeyResponse]
 	deleteApiKey                 *connect.Client[v1.DeleteApiKeyRequest, v1.DeleteApiKeyResponse]
+	setDisplayName               *connect.Client[v1.SetDisplayNameRequest, v1.SetDisplayNameResponse]
+	listHealthIssues             *connect.Client[v1.ListHealthIssuesRequest, v1.ListHealthIssuesResponse]
+	runHealthChecks              *connect.Client[v1.RunHealthChecksRequest, v1.RunHealthChecksResponse]
+	acknowledgeHealthIssue       *connect.Client[v1.AcknowledgeHealthIssueRequest, v1.AcknowledgeHealthIssueResponse]
 }
 
 // Init calls StencilBox.clientapi.v1.StencilBoxApiService.Init.
@@ -764,6 +808,26 @@ func (c *stencilBoxApiServiceClient) DeleteApiKey(ctx context.Context, req *conn
 	return c.deleteApiKey.CallUnary(ctx, req)
 }
 
+// SetDisplayName calls StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName.
+func (c *stencilBoxApiServiceClient) SetDisplayName(ctx context.Context, req *connect.Request[v1.SetDisplayNameRequest]) (*connect.Response[v1.SetDisplayNameResponse], error) {
+	return c.setDisplayName.CallUnary(ctx, req)
+}
+
+// ListHealthIssues calls StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues.
+func (c *stencilBoxApiServiceClient) ListHealthIssues(ctx context.Context, req *connect.Request[v1.ListHealthIssuesRequest]) (*connect.Response[v1.ListHealthIssuesResponse], error) {
+	return c.listHealthIssues.CallUnary(ctx, req)
+}
+
+// RunHealthChecks calls StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks.
+func (c *stencilBoxApiServiceClient) RunHealthChecks(ctx context.Context, req *connect.Request[v1.RunHealthChecksRequest]) (*connect.Response[v1.RunHealthChecksResponse], error) {
+	return c.runHealthChecks.CallUnary(ctx, req)
+}
+
+// AcknowledgeHealthIssue calls StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue.
+func (c *stencilBoxApiServiceClient) AcknowledgeHealthIssue(ctx context.Context, req *connect.Request[v1.AcknowledgeHealthIssueRequest]) (*connect.Response[v1.AcknowledgeHealthIssueResponse], error) {
+	return c.acknowledgeHealthIssue.CallUnary(ctx, req)
+}
+
 // StencilBoxApiServiceHandler is an implementation of the
 // StencilBox.clientapi.v1.StencilBoxApiService service.
 type StencilBoxApiServiceHandler interface {
@@ -811,6 +875,10 @@ type StencilBoxApiServiceHandler interface {
 	CreateApiKey(context.Context, *connect.Request[v1.CreateApiKeyRequest]) (*connect.Response[v1.CreateApiKeyResponse], error)
 	UpdateApiKey(context.Context, *connect.Request[v1.UpdateApiKeyRequest]) (*connect.Response[v1.UpdateApiKeyResponse], error)
 	DeleteApiKey(context.Context, *connect.Request[v1.DeleteApiKeyRequest]) (*connect.Response[v1.DeleteApiKeyResponse], error)
+	SetDisplayName(context.Context, *connect.Request[v1.SetDisplayNameRequest]) (*connect.Response[v1.SetDisplayNameResponse], error)
+	ListHealthIssues(context.Context, *connect.Request[v1.ListHealthIssuesRequest]) (*connect.Response[v1.ListHealthIssuesResponse], error)
+	RunHealthChecks(context.Context, *connect.Request[v1.RunHealthChecksRequest]) (*connect.Response[v1.RunHealthChecksResponse], error)
+	AcknowledgeHealthIssue(context.Context, *connect.Request[v1.AcknowledgeHealthIssueRequest]) (*connect.Response[v1.AcknowledgeHealthIssueResponse], error)
 }
 
 // NewStencilBoxApiServiceHandler builds an HTTP handler from the service implementation. It returns
@@ -1084,6 +1152,30 @@ func NewStencilBoxApiServiceHandler(svc StencilBoxApiServiceHandler, opts ...con
 		connect.WithSchema(stencilBoxApiServiceMethods.ByName("DeleteApiKey")),
 		connect.WithHandlerOptions(opts...),
 	)
+	stencilBoxApiServiceSetDisplayNameHandler := connect.NewUnaryHandler(
+		StencilBoxApiServiceSetDisplayNameProcedure,
+		svc.SetDisplayName,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("SetDisplayName")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stencilBoxApiServiceListHealthIssuesHandler := connect.NewUnaryHandler(
+		StencilBoxApiServiceListHealthIssuesProcedure,
+		svc.ListHealthIssues,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("ListHealthIssues")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stencilBoxApiServiceRunHealthChecksHandler := connect.NewUnaryHandler(
+		StencilBoxApiServiceRunHealthChecksProcedure,
+		svc.RunHealthChecks,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("RunHealthChecks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stencilBoxApiServiceAcknowledgeHealthIssueHandler := connect.NewUnaryHandler(
+		StencilBoxApiServiceAcknowledgeHealthIssueProcedure,
+		svc.AcknowledgeHealthIssue,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("AcknowledgeHealthIssue")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/StencilBox.clientapi.v1.StencilBoxApiService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case StencilBoxApiServiceInitProcedure:
@@ -1174,6 +1266,14 @@ func NewStencilBoxApiServiceHandler(svc StencilBoxApiServiceHandler, opts ...con
 			stencilBoxApiServiceUpdateApiKeyHandler.ServeHTTP(w, r)
 		case StencilBoxApiServiceDeleteApiKeyProcedure:
 			stencilBoxApiServiceDeleteApiKeyHandler.ServeHTTP(w, r)
+		case StencilBoxApiServiceSetDisplayNameProcedure:
+			stencilBoxApiServiceSetDisplayNameHandler.ServeHTTP(w, r)
+		case StencilBoxApiServiceListHealthIssuesProcedure:
+			stencilBoxApiServiceListHealthIssuesHandler.ServeHTTP(w, r)
+		case StencilBoxApiServiceRunHealthChecksProcedure:
+			stencilBoxApiServiceRunHealthChecksHandler.ServeHTTP(w, r)
+		case StencilBoxApiServiceAcknowledgeHealthIssueProcedure:
+			stencilBoxApiServiceAcknowledgeHealthIssueHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -1357,4 +1457,20 @@ func (UnimplementedStencilBoxApiServiceHandler) UpdateApiKey(context.Context, *c
 
 func (UnimplementedStencilBoxApiServiceHandler) DeleteApiKey(context.Context, *connect.Request[v1.DeleteApiKeyRequest]) (*connect.Response[v1.DeleteApiKeyResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) SetDisplayName(context.Context, *connect.Request[v1.SetDisplayNameRequest]) (*connect.Response[v1.SetDisplayNameResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) ListHealthIssues(context.Context, *connect.Request[v1.ListHealthIssuesRequest]) (*connect.Response[v1.ListHealthIssuesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) RunHealthChecks(context.Context, *connect.Request[v1.RunHealthChecksRequest]) (*connect.Response[v1.RunHealthChecksResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) AcknowledgeHealthIssue(context.Context, *connect.Request[v1.AcknowledgeHealthIssueRequest]) (*connect.Response[v1.AcknowledgeHealthIssueResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue is not implemented"))
 }

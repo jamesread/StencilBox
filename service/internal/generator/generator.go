@@ -238,7 +238,7 @@ func (r *buildRun) addTemplateGlobals() {
 	r.TemplateData["buildDate"] = buildTime.Format(time.RFC3339)
 	r.TemplateData["buildDateFormatted"] = buildTime.Format("January 2, 2006 at 3:04 PM MST")
 	r.TemplateData["version"] = buildinfo.Version
-	r.TemplateData["webuiUrl"] = webuiBuildConfigURL(getWebuiUrlBase(), cfg.Name)
+	r.TemplateData["webuiUrl"] = webuiBuildConfigURL(WebuiUrlBase(), cfg.Name)
 }
 
 func (r *buildRun) renderTemplate() bool {
@@ -281,7 +281,7 @@ func (r *buildRun) finish() {
 
 	r.BuildStatus.Message = "Build completed successfully"
 	r.BuildStatus.IsError = false
-	r.BuildStatus.BuildUrlBase = getBuildUrlBase()
+	r.BuildStatus.BuildUrlBase = BuildUrlBase()
 	r.BuildStatus.OutputSizeHumanReadable = getDirectorySizeHumanReadable(r.finalOutputDir)
 }
 
@@ -418,15 +418,16 @@ func formatSize(size int64) string {
 		return fmt.Sprintf("%.2f GB", float64(size)/(1024*1024*1024))
 	}
 }
-func getBuildUrlBase() string {
-	if os.Getenv("STENCILBOX_BUILD_URL_BASE") != "" {
-		return os.Getenv("STENCILBOX_BUILD_URL_BASE")
-	}
 
-	return ""
+// BuildUrlBase is the external URL base for built pages (STENCILBOX_BUILD_URL_BASE), without a
+// trailing slash; empty when not set.
+func BuildUrlBase() string {
+	return strings.TrimRight(strings.TrimSpace(os.Getenv("STENCILBOX_BUILD_URL_BASE")), "/")
 }
 
-func getWebuiUrlBase() string {
+// WebuiUrlBase is the external URL base for the web UI (STENCILBOX_WEBUI_URL_BASE), without a
+// trailing slash; empty when not set.
+func WebuiUrlBase() string {
 	return strings.TrimRight(os.Getenv("STENCILBOX_WEBUI_URL_BASE"), "/")
 }
 

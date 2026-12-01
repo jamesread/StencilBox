@@ -138,6 +138,9 @@ func LoadConfig() *Config {
 		return cfg
 	}
 
+	_, hasJWT := cfg.Auth["jwt"]
+	log.WithField("jwt_configured", hasJWT).Info("Loaded auth config")
+
 	if _, ok := cfg.Auth["localUsers"]; ok {
 		log.Warn("auth.localUsers in config.yaml is no longer used: users now live in the StencilBox database. Log in as admin and create them under Control Panel > IAM.")
 	}

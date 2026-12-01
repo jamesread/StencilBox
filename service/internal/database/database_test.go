@@ -10,7 +10,7 @@ import (
 )
 
 func TestRequiredMigration(t *testing.T) {
-	assert.Equal(t, "4.buildconfigs-manage.sql", RequiredMigration, "bump deliberately alongside a new migration")
+	assert.Equal(t, "6.display-name.sql", RequiredMigration, "bump deliberately alongside a new migration")
 
 	_, err := migrationsFS.ReadFile("migrations/" + RequiredMigration)
 	require.NoError(t, err, "RequiredMigration must name an embedded migration")

@@ -29,6 +29,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jamesread/armature-health/v2/errorlog"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -227,6 +228,10 @@ func Start() {
 // run serves until a termination signal arrives, or returns the error that stopped the server.
 // It returns rather than exiting, so its deferred cleanup runs.
 func run() error {
+	// Keep recent error log lines for the "Recent errors" health check.
+	errorLog := errorlog.New()
+	log.AddHook(errorLog)
+
 	appConfig := config.LoadConfig()
 	db := openDatabase(context.Background(), appConfig)
 	if db != nil {
@@ -239,6 +244,10 @@ func run() error {
 	authenticator, authLayer := setupAuth(db, appConfig)
 
 	apiPath, apiHandler, apiServer := getNewApiHandler(authenticator, authLayer, db)
+
+	healthCtx, stopHealth := context.WithCancel(context.Background())
+	defer stopHealth()
+	apiServer.StartHealthChecks(healthCtx, errorLog)
 
 	mux := http.NewServeMux()
 

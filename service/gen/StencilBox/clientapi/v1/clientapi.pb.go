@@ -250,6 +250,11 @@ type BuildConfig struct {
 	ErrorMessage  string                 `protobuf:"bytes,8,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
 	InContainer   bool                   `protobuf:"varint,9,opt,name=in_container,json=inContainer,proto3" json:"in_container,omitempty"`
 	DatafilesPath string                 `protobuf:"bytes,10,opt,name=datafiles_path,json=datafilesPath,proto3" json:"datafiles_path,omitempty"`
+	// Fully external URL of the built page: STENCILBOX_BUILD_URL_BASE + "/" + output_dir. Empty
+	// when the base is not set (the web UI then uses its own address).
+	ExternalUrl string `protobuf:"bytes,11,opt,name=external_url,json=externalUrl,proto3" json:"external_url,omitempty"`
+	// true once the output directory holds a build.
+	HasBuild      bool `protobuf:"varint,12,opt,name=has_build,json=hasBuild,proto3" json:"has_build,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -352,6 +357,20 @@ func (x *BuildConfig) GetDatafilesPath() string {
 		return x.DatafilesPath
 	}
 	return ""
+}
+
+func (x *BuildConfig) GetExternalUrl() string {
+	if x != nil {
+		return x.ExternalUrl
+	}
+	return ""
+}
+
+func (x *BuildConfig) GetHasBuild() bool {
+	if x != nil {
+		return x.HasBuild
+	}
+	return false
 }
 
 type BuildRequest struct {
@@ -650,8 +669,14 @@ type GetStatusResponse struct {
 	// false when StencilBox runs without a database: no logins, IAM or API keys, and only
 	// requests from localhost are accepted.
 	DatabaseEnabled bool `protobuf:"varint,13,opt,name=database_enabled,json=databaseEnabled,proto3" json:"database_enabled,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// External URL base for built pages (STENCILBOX_BUILD_URL_BASE); empty when not set.
+	BuildUrlBase string `protobuf:"bytes,14,opt,name=build_url_base,json=buildUrlBase,proto3" json:"build_url_base,omitempty"`
+	// External URL base for the web UI (STENCILBOX_WEBUI_URL_BASE); empty when not set.
+	WebuiUrlBase string `protobuf:"bytes,15,opt,name=webui_url_base,json=webuiUrlBase,proto3" json:"webui_url_base,omitempty"`
+	// The caller's display name; empty when not set (show username instead).
+	DisplayName   string `protobuf:"bytes,16,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetStatusResponse) Reset() {
@@ -759,6 +784,27 @@ func (x *GetStatusResponse) GetDatabaseEnabled() bool {
 		return x.DatabaseEnabled
 	}
 	return false
+}
+
+func (x *GetStatusResponse) GetBuildUrlBase() string {
+	if x != nil {
+		return x.BuildUrlBase
+	}
+	return ""
+}
+
+func (x *GetStatusResponse) GetWebuiUrlBase() string {
+	if x != nil {
+		return x.WebuiUrlBase
+	}
+	return ""
+}
+
+func (x *GetStatusResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 type GetBuildConfigsRequest struct {
@@ -1246,6 +1292,7 @@ type GetCurrentUserResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Username        string                 `protobuf:"bytes,1,opt,name=username,proto3" json:"username,omitempty"`
 	IsAuthenticated bool                   `protobuf:"varint,2,opt,name=is_authenticated,json=isAuthenticated,proto3" json:"is_authenticated,omitempty"`
+	DisplayName     string                 `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1292,6 +1339,13 @@ func (x *GetCurrentUserResponse) GetIsAuthenticated() bool {
 		return x.IsAuthenticated
 	}
 	return false
+}
+
+func (x *GetCurrentUserResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 type GitPullRequest struct {
@@ -5251,6 +5305,610 @@ func (x *DeleteApiKeyResponse) GetSuccess() bool {
 	return false
 }
 
+// The caller's own display name, shown in the header instead of their username.
+type SetDisplayNameRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Trimmed; at most 64 characters, no control characters; empty clears it.
+	DisplayName   string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDisplayNameRequest) Reset() {
+	*x = SetDisplayNameRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDisplayNameRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDisplayNameRequest) ProtoMessage() {}
+
+func (x *SetDisplayNameRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDisplayNameRequest.ProtoReflect.Descriptor instead.
+func (*SetDisplayNameRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{100}
+}
+
+func (x *SetDisplayNameRequest) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+type SetDisplayNameResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As saved.
+	DisplayName   string `protobuf:"bytes,1,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDisplayNameResponse) Reset() {
+	*x = SetDisplayNameResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDisplayNameResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDisplayNameResponse) ProtoMessage() {}
+
+func (x *SetDisplayNameResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDisplayNameResponse.ProtoReflect.Descriptor instead.
+func (*SetDisplayNameResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{101}
+}
+
+func (x *SetDisplayNameResponse) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+// An issue found by a health check (github.com/jamesread/armature-health).
+type HealthIssue struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Id         int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	CheckId    string                 `protobuf:"bytes,2,opt,name=check_id,json=checkId,proto3" json:"check_id,omitempty"`
+	CheckTitle string                 `protobuf:"bytes,3,opt,name=check_title,json=checkTitle,proto3" json:"check_title,omitempty"`
+	IssueKey   string                 `protobuf:"bytes,4,opt,name=issue_key,json=issueKey,proto3" json:"issue_key,omitempty"`
+	// "info", "warning" or "error".
+	Severity string `protobuf:"bytes,5,opt,name=severity,proto3" json:"severity,omitempty"`
+	Title    string `protobuf:"bytes,6,opt,name=title,proto3" json:"title,omitempty"`
+	Detail   string `protobuf:"bytes,7,opt,name=detail,proto3" json:"detail,omitempty"`
+	// Web UI path where the problem can be fixed; empty when none.
+	Link          string `protobuf:"bytes,8,opt,name=link,proto3" json:"link,omitempty"`
+	FirstSeenUnix int64  `protobuf:"varint,9,opt,name=first_seen_unix,json=firstSeenUnix,proto3" json:"first_seen_unix,omitempty"`
+	LastSeenUnix  int64  `protobuf:"varint,10,opt,name=last_seen_unix,json=lastSeenUnix,proto3" json:"last_seen_unix,omitempty"`
+	Occurrences   int32  `protobuf:"varint,11,opt,name=occurrences,proto3" json:"occurrences,omitempty"`
+	// 0 while open.
+	ResolvedAtUnix int64 `protobuf:"varint,12,opt,name=resolved_at_unix,json=resolvedAtUnix,proto3" json:"resolved_at_unix,omitempty"`
+	// 0 when not acknowledged.
+	AcknowledgedAtUnix int64 `protobuf:"varint,13,opt,name=acknowledged_at_unix,json=acknowledgedAtUnix,proto3" json:"acknowledged_at_unix,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *HealthIssue) Reset() {
+	*x = HealthIssue{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HealthIssue) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HealthIssue) ProtoMessage() {}
+
+func (x *HealthIssue) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HealthIssue.ProtoReflect.Descriptor instead.
+func (*HealthIssue) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{102}
+}
+
+func (x *HealthIssue) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *HealthIssue) GetCheckId() string {
+	if x != nil {
+		return x.CheckId
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetCheckTitle() string {
+	if x != nil {
+		return x.CheckTitle
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetIssueKey() string {
+	if x != nil {
+		return x.IssueKey
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetSeverity() string {
+	if x != nil {
+		return x.Severity
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetLink() string {
+	if x != nil {
+		return x.Link
+	}
+	return ""
+}
+
+func (x *HealthIssue) GetFirstSeenUnix() int64 {
+	if x != nil {
+		return x.FirstSeenUnix
+	}
+	return 0
+}
+
+func (x *HealthIssue) GetLastSeenUnix() int64 {
+	if x != nil {
+		return x.LastSeenUnix
+	}
+	return 0
+}
+
+func (x *HealthIssue) GetOccurrences() int32 {
+	if x != nil {
+		return x.Occurrences
+	}
+	return 0
+}
+
+func (x *HealthIssue) GetResolvedAtUnix() int64 {
+	if x != nil {
+		return x.ResolvedAtUnix
+	}
+	return 0
+}
+
+func (x *HealthIssue) GetAcknowledgedAtUnix() int64 {
+	if x != nil {
+		return x.AcknowledgedAtUnix
+	}
+	return 0
+}
+
+type HealthCheckStatus struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	CheckId string                 `protobuf:"bytes,1,opt,name=check_id,json=checkId,proto3" json:"check_id,omitempty"`
+	Title   string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	// 0 when the check has not run yet.
+	LastRunUnix int64 `protobuf:"varint,3,opt,name=last_run_unix,json=lastRunUnix,proto3" json:"last_run_unix,omitempty"`
+	DurationMs  int64 `protobuf:"varint,4,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// "ok", "failed" or "pending".
+	Status        string `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	Error         string `protobuf:"bytes,6,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HealthCheckStatus) Reset() {
+	*x = HealthCheckStatus{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HealthCheckStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HealthCheckStatus) ProtoMessage() {}
+
+func (x *HealthCheckStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HealthCheckStatus.ProtoReflect.Descriptor instead.
+func (*HealthCheckStatus) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{103}
+}
+
+func (x *HealthCheckStatus) GetCheckId() string {
+	if x != nil {
+		return x.CheckId
+	}
+	return ""
+}
+
+func (x *HealthCheckStatus) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *HealthCheckStatus) GetLastRunUnix() int64 {
+	if x != nil {
+		return x.LastRunUnix
+	}
+	return 0
+}
+
+func (x *HealthCheckStatus) GetDurationMs() int64 {
+	if x != nil {
+		return x.DurationMs
+	}
+	return 0
+}
+
+func (x *HealthCheckStatus) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *HealthCheckStatus) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+type ListHealthIssuesRequest struct {
+	state               protoimpl.MessageState `protogen:"open.v1"`
+	IncludeResolved     bool                   `protobuf:"varint,1,opt,name=include_resolved,json=includeResolved,proto3" json:"include_resolved,omitempty"`
+	IncludeAcknowledged bool                   `protobuf:"varint,2,opt,name=include_acknowledged,json=includeAcknowledged,proto3" json:"include_acknowledged,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *ListHealthIssuesRequest) Reset() {
+	*x = ListHealthIssuesRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHealthIssuesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHealthIssuesRequest) ProtoMessage() {}
+
+func (x *ListHealthIssuesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHealthIssuesRequest.ProtoReflect.Descriptor instead.
+func (*ListHealthIssuesRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{104}
+}
+
+func (x *ListHealthIssuesRequest) GetIncludeResolved() bool {
+	if x != nil {
+		return x.IncludeResolved
+	}
+	return false
+}
+
+func (x *ListHealthIssuesRequest) GetIncludeAcknowledged() bool {
+	if x != nil {
+		return x.IncludeAcknowledged
+	}
+	return false
+}
+
+type ListHealthIssuesResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Issues        []*HealthIssue         `protobuf:"bytes,1,rep,name=issues,proto3" json:"issues,omitempty"`
+	Checks        []*HealthCheckStatus   `protobuf:"bytes,2,rep,name=checks,proto3" json:"checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListHealthIssuesResponse) Reset() {
+	*x = ListHealthIssuesResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListHealthIssuesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListHealthIssuesResponse) ProtoMessage() {}
+
+func (x *ListHealthIssuesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListHealthIssuesResponse.ProtoReflect.Descriptor instead.
+func (*ListHealthIssuesResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{105}
+}
+
+func (x *ListHealthIssuesResponse) GetIssues() []*HealthIssue {
+	if x != nil {
+		return x.Issues
+	}
+	return nil
+}
+
+func (x *ListHealthIssuesResponse) GetChecks() []*HealthCheckStatus {
+	if x != nil {
+		return x.Checks
+	}
+	return nil
+}
+
+type RunHealthChecksRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty runs every check.
+	CheckId       string `protobuf:"bytes,1,opt,name=check_id,json=checkId,proto3" json:"check_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RunHealthChecksRequest) Reset() {
+	*x = RunHealthChecksRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RunHealthChecksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RunHealthChecksRequest) ProtoMessage() {}
+
+func (x *RunHealthChecksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RunHealthChecksRequest.ProtoReflect.Descriptor instead.
+func (*RunHealthChecksRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{106}
+}
+
+func (x *RunHealthChecksRequest) GetCheckId() string {
+	if x != nil {
+		return x.CheckId
+	}
+	return ""
+}
+
+type RunHealthChecksResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Checks        []*HealthCheckStatus   `protobuf:"bytes,1,rep,name=checks,proto3" json:"checks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RunHealthChecksResponse) Reset() {
+	*x = RunHealthChecksResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RunHealthChecksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RunHealthChecksResponse) ProtoMessage() {}
+
+func (x *RunHealthChecksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RunHealthChecksResponse.ProtoReflect.Descriptor instead.
+func (*RunHealthChecksResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{107}
+}
+
+func (x *RunHealthChecksResponse) GetChecks() []*HealthCheckStatus {
+	if x != nil {
+		return x.Checks
+	}
+	return nil
+}
+
+type AcknowledgeHealthIssueRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	// false un-acknowledges.
+	Acknowledged  bool `protobuf:"varint,2,opt,name=acknowledged,proto3" json:"acknowledged,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcknowledgeHealthIssueRequest) Reset() {
+	*x = AcknowledgeHealthIssueRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcknowledgeHealthIssueRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcknowledgeHealthIssueRequest) ProtoMessage() {}
+
+func (x *AcknowledgeHealthIssueRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcknowledgeHealthIssueRequest.ProtoReflect.Descriptor instead.
+func (*AcknowledgeHealthIssueRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{108}
+}
+
+func (x *AcknowledgeHealthIssueRequest) GetId() int64 {
+	if x != nil {
+		return x.Id
+	}
+	return 0
+}
+
+func (x *AcknowledgeHealthIssueRequest) GetAcknowledged() bool {
+	if x != nil {
+		return x.Acknowledged
+	}
+	return false
+}
+
+type AcknowledgeHealthIssueResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AcknowledgeHealthIssueResponse) Reset() {
+	*x = AcknowledgeHealthIssueResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AcknowledgeHealthIssueResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AcknowledgeHealthIssueResponse) ProtoMessage() {}
+
+func (x *AcknowledgeHealthIssueResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AcknowledgeHealthIssueResponse.ProtoReflect.Descriptor instead.
+func (*AcknowledgeHealthIssueResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{109}
+}
+
 var File_StencilBox_clientapi_v1_clientapi_proto protoreflect.FileDescriptor
 
 const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
@@ -5268,7 +5926,7 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x06status\x18\x03 \x01(\tR\x06status\x12+\n" +
 	"\x11documentation_url\x18\x04 \x01(\tR\x10documentationUrl\x12#\n" +
 	"\rbuild_configs\x18\x05 \x03(\tR\fbuildConfigs\x12 \n" +
-	"\vdescription\x18\x06 \x01(\tR\vdescription\"\xa2\x03\n" +
+	"\vdescription\x18\x06 \x01(\tR\vdescription\"\xe2\x03\n" +
 	"\vBuildConfig\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
 	"\btemplate\x18\x02 \x01(\tR\btemplate\x12\x1d\n" +
@@ -5281,7 +5939,9 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\rerror_message\x18\b \x01(\tR\ferrorMessage\x12!\n" +
 	"\fin_container\x18\t \x01(\bR\vinContainer\x12%\n" +
 	"\x0edatafiles_path\x18\n" +
-	" \x01(\tR\rdatafilesPath\x1a<\n" +
+	" \x01(\tR\rdatafilesPath\x12!\n" +
+	"\fexternal_url\x18\v \x01(\tR\vexternalUrl\x12\x1b\n" +
+	"\thas_build\x18\f \x01(\bR\bhasBuild\x1a<\n" +
 	"\x0eDatafilesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"/\n" +
@@ -5305,7 +5965,7 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x13GetTemplatesRequest\"W\n" +
 	"\x14GetTemplatesResponse\x12?\n" +
 	"\ttemplates\x18\x01 \x03(\v2!.StencilBox.clientapi.v1.TemplateR\ttemplates\"\x12\n" +
-	"\x10GetStatusRequest\"\xdd\x03\n" +
+	"\x10GetStatusRequest\"\xcc\x04\n" +
 	"\x11GetStatusResponse\x12!\n" +
 	"\fin_container\x18\x02 \x01(\bR\vinContainer\x12%\n" +
 	"\x0etemplates_path\x18\x04 \x01(\tR\rtemplatesPath\x12\x1f\n" +
@@ -5320,7 +5980,10 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	" \x03(\tR\x0frbacPermissions\x12*\n" +
 	"\x11rbac_is_superuser\x18\v \x01(\bR\x0frbacIsSuperuser\x12=\n" +
 	"\x1badmin_uses_default_password\x18\f \x01(\bR\x18adminUsesDefaultPassword\x12)\n" +
-	"\x10database_enabled\x18\r \x01(\bR\x0fdatabaseEnabled\"\x18\n" +
+	"\x10database_enabled\x18\r \x01(\bR\x0fdatabaseEnabled\x12$\n" +
+	"\x0ebuild_url_base\x18\x0e \x01(\tR\fbuildUrlBase\x12$\n" +
+	"\x0ewebui_url_base\x18\x0f \x01(\tR\fwebuiUrlBase\x12!\n" +
+	"\fdisplay_name\x18\x10 \x01(\tR\vdisplayName\"\x18\n" +
 	"\x16GetBuildConfigsRequest\"\x86\x01\n" +
 	"\x17GetBuildConfigsResponse\x12I\n" +
 	"\rbuild_configs\x18\x01 \x03(\v2$.StencilBox.clientapi.v1.BuildConfigR\fbuildConfigs\x12 \n" +
@@ -5349,10 +6012,11 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"configName\"_\n" +
 	"\x17GetBuildHistoryResponse\x12D\n" +
 	"\aentries\x18\x01 \x03(\v2*.StencilBox.clientapi.v1.BuildHistoryEntryR\aentries\"\x17\n" +
-	"\x15GetCurrentUserRequest\"_\n" +
+	"\x15GetCurrentUserRequest\"\x82\x01\n" +
 	"\x16GetCurrentUserResponse\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12)\n" +
-	"\x10is_authenticated\x18\x02 \x01(\bR\x0fisAuthenticated\"\x10\n" +
+	"\x10is_authenticated\x18\x02 \x01(\bR\x0fisAuthenticated\x12!\n" +
+	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\"\x10\n" +
 	"\x0eGitPullRequest\"E\n" +
 	"\x0fGitPullResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
@@ -5591,7 +6255,49 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\n" +
 	"api_key_id\x18\x01 \x01(\x05R\bapiKeyId\"0\n" +
 	"\x14DeleteApiKeyResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess2\xbb'\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess\":\n" +
+	"\x15SetDisplayNameRequest\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\";\n" +
+	"\x16SetDisplayNameResponse\x12!\n" +
+	"\fdisplay_name\x18\x01 \x01(\tR\vdisplayName\"\xa0\x03\n" +
+	"\vHealthIssue\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x19\n" +
+	"\bcheck_id\x18\x02 \x01(\tR\acheckId\x12\x1f\n" +
+	"\vcheck_title\x18\x03 \x01(\tR\n" +
+	"checkTitle\x12\x1b\n" +
+	"\tissue_key\x18\x04 \x01(\tR\bissueKey\x12\x1a\n" +
+	"\bseverity\x18\x05 \x01(\tR\bseverity\x12\x14\n" +
+	"\x05title\x18\x06 \x01(\tR\x05title\x12\x16\n" +
+	"\x06detail\x18\a \x01(\tR\x06detail\x12\x12\n" +
+	"\x04link\x18\b \x01(\tR\x04link\x12&\n" +
+	"\x0ffirst_seen_unix\x18\t \x01(\x03R\rfirstSeenUnix\x12$\n" +
+	"\x0elast_seen_unix\x18\n" +
+	" \x01(\x03R\flastSeenUnix\x12 \n" +
+	"\voccurrences\x18\v \x01(\x05R\voccurrences\x12(\n" +
+	"\x10resolved_at_unix\x18\f \x01(\x03R\x0eresolvedAtUnix\x120\n" +
+	"\x14acknowledged_at_unix\x18\r \x01(\x03R\x12acknowledgedAtUnix\"\xb7\x01\n" +
+	"\x11HealthCheckStatus\x12\x19\n" +
+	"\bcheck_id\x18\x01 \x01(\tR\acheckId\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12\"\n" +
+	"\rlast_run_unix\x18\x03 \x01(\x03R\vlastRunUnix\x12\x1f\n" +
+	"\vduration_ms\x18\x04 \x01(\x03R\n" +
+	"durationMs\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x12\x14\n" +
+	"\x05error\x18\x06 \x01(\tR\x05error\"w\n" +
+	"\x17ListHealthIssuesRequest\x12)\n" +
+	"\x10include_resolved\x18\x01 \x01(\bR\x0fincludeResolved\x121\n" +
+	"\x14include_acknowledged\x18\x02 \x01(\bR\x13includeAcknowledged\"\x9c\x01\n" +
+	"\x18ListHealthIssuesResponse\x12<\n" +
+	"\x06issues\x18\x01 \x03(\v2$.StencilBox.clientapi.v1.HealthIssueR\x06issues\x12B\n" +
+	"\x06checks\x18\x02 \x03(\v2*.StencilBox.clientapi.v1.HealthCheckStatusR\x06checks\"3\n" +
+	"\x16RunHealthChecksRequest\x12\x19\n" +
+	"\bcheck_id\x18\x01 \x01(\tR\acheckId\"]\n" +
+	"\x17RunHealthChecksResponse\x12B\n" +
+	"\x06checks\x18\x01 \x03(\v2*.StencilBox.clientapi.v1.HealthCheckStatusR\x06checks\"S\n" +
+	"\x1dAcknowledgeHealthIssueRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
+	"\facknowledged\x18\x02 \x01(\bR\facknowledged\" \n" +
+	"\x1eAcknowledgeHealthIssueResponse2\xa9+\n" +
 	"\x14StencilBoxApiService\x12S\n" +
 	"\x04Init\x12$.StencilBox.clientapi.v1.InitRequest\x1a%.StencilBox.clientapi.v1.InitResponse\x12c\n" +
 	"\n" +
@@ -5639,7 +6345,11 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\vListApiKeys\x12+.StencilBox.clientapi.v1.ListApiKeysRequest\x1a,.StencilBox.clientapi.v1.ListApiKeysResponse\x12k\n" +
 	"\fCreateApiKey\x12,.StencilBox.clientapi.v1.CreateApiKeyRequest\x1a-.StencilBox.clientapi.v1.CreateApiKeyResponse\x12k\n" +
 	"\fUpdateApiKey\x12,.StencilBox.clientapi.v1.UpdateApiKeyRequest\x1a-.StencilBox.clientapi.v1.UpdateApiKeyResponse\x12k\n" +
-	"\fDeleteApiKey\x12,.StencilBox.clientapi.v1.DeleteApiKeyRequest\x1a-.StencilBox.clientapi.v1.DeleteApiKeyResponseBJZHgithub.com/jamesread/StencilBox/gen/StencilBox/clientapi/v1;clientapi_pbb\x06proto3"
+	"\fDeleteApiKey\x12,.StencilBox.clientapi.v1.DeleteApiKeyRequest\x1a-.StencilBox.clientapi.v1.DeleteApiKeyResponse\x12q\n" +
+	"\x0eSetDisplayName\x12..StencilBox.clientapi.v1.SetDisplayNameRequest\x1a/.StencilBox.clientapi.v1.SetDisplayNameResponse\x12w\n" +
+	"\x10ListHealthIssues\x120.StencilBox.clientapi.v1.ListHealthIssuesRequest\x1a1.StencilBox.clientapi.v1.ListHealthIssuesResponse\x12t\n" +
+	"\x0fRunHealthChecks\x12/.StencilBox.clientapi.v1.RunHealthChecksRequest\x1a0.StencilBox.clientapi.v1.RunHealthChecksResponse\x12\x89\x01\n" +
+	"\x16AcknowledgeHealthIssue\x126.StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest\x1a7.StencilBox.clientapi.v1.AcknowledgeHealthIssueResponseBJZHgithub.com/jamesread/StencilBox/gen/StencilBox/clientapi/v1;clientapi_pbb\x06proto3"
 
 var (
 	file_StencilBox_clientapi_v1_clientapi_proto_rawDescOnce sync.Once
@@ -5653,7 +6363,7 @@ func file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP() []byte {
 	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescData
 }
 
-var file_StencilBox_clientapi_v1_clientapi_proto_msgTypes = make([]protoimpl.MessageInfo, 101)
+var file_StencilBox_clientapi_v1_clientapi_proto_msgTypes = make([]protoimpl.MessageInfo, 111)
 var file_StencilBox_clientapi_v1_clientapi_proto_goTypes = []any{
 	(*InitRequest)(nil),                          // 0: StencilBox.clientapi.v1.InitRequest
 	(*SearchHints)(nil),                          // 1: StencilBox.clientapi.v1.SearchHints
@@ -5755,11 +6465,21 @@ var file_StencilBox_clientapi_v1_clientapi_proto_goTypes = []any{
 	(*UpdateApiKeyResponse)(nil),                 // 97: StencilBox.clientapi.v1.UpdateApiKeyResponse
 	(*DeleteApiKeyRequest)(nil),                  // 98: StencilBox.clientapi.v1.DeleteApiKeyRequest
 	(*DeleteApiKeyResponse)(nil),                 // 99: StencilBox.clientapi.v1.DeleteApiKeyResponse
-	nil,                                          // 100: StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
+	(*SetDisplayNameRequest)(nil),                // 100: StencilBox.clientapi.v1.SetDisplayNameRequest
+	(*SetDisplayNameResponse)(nil),               // 101: StencilBox.clientapi.v1.SetDisplayNameResponse
+	(*HealthIssue)(nil),                          // 102: StencilBox.clientapi.v1.HealthIssue
+	(*HealthCheckStatus)(nil),                    // 103: StencilBox.clientapi.v1.HealthCheckStatus
+	(*ListHealthIssuesRequest)(nil),              // 104: StencilBox.clientapi.v1.ListHealthIssuesRequest
+	(*ListHealthIssuesResponse)(nil),             // 105: StencilBox.clientapi.v1.ListHealthIssuesResponse
+	(*RunHealthChecksRequest)(nil),               // 106: StencilBox.clientapi.v1.RunHealthChecksRequest
+	(*RunHealthChecksResponse)(nil),              // 107: StencilBox.clientapi.v1.RunHealthChecksResponse
+	(*AcknowledgeHealthIssueRequest)(nil),        // 108: StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
+	(*AcknowledgeHealthIssueResponse)(nil),       // 109: StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
+	nil,                                          // 110: StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
 }
 var file_StencilBox_clientapi_v1_clientapi_proto_depIdxs = []int32{
 	1,   // 0: StencilBox.clientapi.v1.InitResponse.search_hints:type_name -> StencilBox.clientapi.v1.SearchHints
-	100, // 1: StencilBox.clientapi.v1.BuildConfig.datafiles:type_name -> StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
+	110, // 1: StencilBox.clientapi.v1.BuildConfig.datafiles:type_name -> StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
 	3,   // 2: StencilBox.clientapi.v1.GetTemplatesResponse.templates:type_name -> StencilBox.clientapi.v1.Template
 	4,   // 3: StencilBox.clientapi.v1.GetBuildConfigsResponse.build_configs:type_name -> StencilBox.clientapi.v1.BuildConfig
 	4,   // 4: StencilBox.clientapi.v1.GetBuildConfigResponse.build_config:type_name -> StencilBox.clientapi.v1.BuildConfig
@@ -5784,99 +6504,110 @@ var file_StencilBox_clientapi_v1_clientapi_proto_depIdxs = []int32{
 	90,  // 23: StencilBox.clientapi.v1.CreateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
 	91,  // 24: StencilBox.clientapi.v1.UpdateApiKeyRequest.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
 	90,  // 25: StencilBox.clientapi.v1.UpdateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
-	0,   // 26: StencilBox.clientapi.v1.StencilBoxApiService.Init:input_type -> StencilBox.clientapi.v1.InitRequest
-	5,   // 27: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:input_type -> StencilBox.clientapi.v1.BuildRequest
-	7,   // 28: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:input_type -> StencilBox.clientapi.v1.GetTemplatesRequest
-	15,  // 29: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:input_type -> StencilBox.clientapi.v1.GetTemplateRequest
-	9,   // 30: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:input_type -> StencilBox.clientapi.v1.GetStatusRequest
-	11,  // 31: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:input_type -> StencilBox.clientapi.v1.GetBuildConfigsRequest
-	13,  // 32: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:input_type -> StencilBox.clientapi.v1.GetBuildConfigRequest
-	18,  // 33: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:input_type -> StencilBox.clientapi.v1.GetBuildHistoryRequest
-	20,  // 34: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:input_type -> StencilBox.clientapi.v1.GetCurrentUserRequest
-	22,  // 35: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:input_type -> StencilBox.clientapi.v1.GitPullRequest
-	25,  // 36: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:input_type -> StencilBox.clientapi.v1.ListDataFilesRequest
-	27,  // 37: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:input_type -> StencilBox.clientapi.v1.GetDataFileRequest
-	29,  // 38: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:input_type -> StencilBox.clientapi.v1.UpdateDataFileRequest
-	31,  // 39: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:input_type -> StencilBox.clientapi.v1.CreateBuildConfigRequest
-	33,  // 40: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:input_type -> StencilBox.clientapi.v1.CreateDataFileRequest
-	35,  // 41: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:input_type -> StencilBox.clientapi.v1.ClearBuildCacheRequest
-	37,  // 42: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:input_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
-	39,  // 43: StencilBox.clientapi.v1.StencilBoxApiService.Logout:input_type -> StencilBox.clientapi.v1.LogoutRequest
-	41,  // 44: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:input_type -> StencilBox.clientapi.v1.ChangePasswordRequest
-	44,  // 45: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:input_type -> StencilBox.clientapi.v1.GetUsersRequest
-	46,  // 46: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:input_type -> StencilBox.clientapi.v1.GetUserRequest
-	48,  // 47: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:input_type -> StencilBox.clientapi.v1.CreateUserRequest
-	50,  // 48: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:input_type -> StencilBox.clientapi.v1.DeleteUserRequest
-	52,  // 49: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:input_type -> StencilBox.clientapi.v1.ResetUserPasswordRequest
-	55,  // 50: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:input_type -> StencilBox.clientapi.v1.GetUserAccessRequest
-	57,  // 51: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:input_type -> StencilBox.clientapi.v1.SetUserGroupsRequest
-	59,  // 52: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:input_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
-	62,  // 53: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:input_type -> StencilBox.clientapi.v1.ListUserGroupsRequest
-	64,  // 54: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:input_type -> StencilBox.clientapi.v1.CreateUserGroupRequest
-	66,  // 55: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:input_type -> StencilBox.clientapi.v1.DeleteUserGroupRequest
-	68,  // 56: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:input_type -> StencilBox.clientapi.v1.GetUserGroupMembersRequest
-	70,  // 57: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:input_type -> StencilBox.clientapi.v1.SetUserGroupMembersRequest
-	74,  // 58: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:input_type -> StencilBox.clientapi.v1.ListRbacPermissionsRequest
-	76,  // 59: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:input_type -> StencilBox.clientapi.v1.ListRbacRolesRequest
-	78,  // 60: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:input_type -> StencilBox.clientapi.v1.CreateRbacRoleRequest
-	80,  // 61: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:input_type -> StencilBox.clientapi.v1.UpdateRbacRoleRequest
-	82,  // 62: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:input_type -> StencilBox.clientapi.v1.DeleteRbacRoleRequest
-	84,  // 63: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
-	86,  // 64: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
-	88,  // 65: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:input_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
-	92,  // 66: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:input_type -> StencilBox.clientapi.v1.ListApiKeysRequest
-	94,  // 67: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:input_type -> StencilBox.clientapi.v1.CreateApiKeyRequest
-	96,  // 68: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:input_type -> StencilBox.clientapi.v1.UpdateApiKeyRequest
-	98,  // 69: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:input_type -> StencilBox.clientapi.v1.DeleteApiKeyRequest
-	2,   // 70: StencilBox.clientapi.v1.StencilBoxApiService.Init:output_type -> StencilBox.clientapi.v1.InitResponse
-	6,   // 71: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:output_type -> StencilBox.clientapi.v1.BuildUpdateResponse
-	8,   // 72: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:output_type -> StencilBox.clientapi.v1.GetTemplatesResponse
-	16,  // 73: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:output_type -> StencilBox.clientapi.v1.GetTemplateResponse
-	10,  // 74: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:output_type -> StencilBox.clientapi.v1.GetStatusResponse
-	12,  // 75: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:output_type -> StencilBox.clientapi.v1.GetBuildConfigsResponse
-	14,  // 76: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:output_type -> StencilBox.clientapi.v1.GetBuildConfigResponse
-	19,  // 77: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:output_type -> StencilBox.clientapi.v1.GetBuildHistoryResponse
-	21,  // 78: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:output_type -> StencilBox.clientapi.v1.GetCurrentUserResponse
-	23,  // 79: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:output_type -> StencilBox.clientapi.v1.GitPullResponse
-	26,  // 80: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:output_type -> StencilBox.clientapi.v1.ListDataFilesResponse
-	28,  // 81: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:output_type -> StencilBox.clientapi.v1.GetDataFileResponse
-	30,  // 82: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:output_type -> StencilBox.clientapi.v1.UpdateDataFileResponse
-	32,  // 83: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:output_type -> StencilBox.clientapi.v1.CreateBuildConfigResponse
-	34,  // 84: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:output_type -> StencilBox.clientapi.v1.CreateDataFileResponse
-	36,  // 85: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:output_type -> StencilBox.clientapi.v1.ClearBuildCacheResponse
-	38,  // 86: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:output_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
-	40,  // 87: StencilBox.clientapi.v1.StencilBoxApiService.Logout:output_type -> StencilBox.clientapi.v1.LogoutResponse
-	42,  // 88: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:output_type -> StencilBox.clientapi.v1.ChangePasswordResponse
-	45,  // 89: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:output_type -> StencilBox.clientapi.v1.GetUsersResponse
-	47,  // 90: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:output_type -> StencilBox.clientapi.v1.GetUserResponse
-	49,  // 91: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:output_type -> StencilBox.clientapi.v1.CreateUserResponse
-	51,  // 92: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:output_type -> StencilBox.clientapi.v1.DeleteUserResponse
-	53,  // 93: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:output_type -> StencilBox.clientapi.v1.ResetUserPasswordResponse
-	56,  // 94: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:output_type -> StencilBox.clientapi.v1.GetUserAccessResponse
-	58,  // 95: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:output_type -> StencilBox.clientapi.v1.SetUserGroupsResponse
-	60,  // 96: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:output_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
-	63,  // 97: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:output_type -> StencilBox.clientapi.v1.ListUserGroupsResponse
-	65,  // 98: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:output_type -> StencilBox.clientapi.v1.CreateUserGroupResponse
-	67,  // 99: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:output_type -> StencilBox.clientapi.v1.DeleteUserGroupResponse
-	69,  // 100: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:output_type -> StencilBox.clientapi.v1.GetUserGroupMembersResponse
-	71,  // 101: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:output_type -> StencilBox.clientapi.v1.SetUserGroupMembersResponse
-	75,  // 102: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:output_type -> StencilBox.clientapi.v1.ListRbacPermissionsResponse
-	77,  // 103: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:output_type -> StencilBox.clientapi.v1.ListRbacRolesResponse
-	79,  // 104: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:output_type -> StencilBox.clientapi.v1.CreateRbacRoleResponse
-	81,  // 105: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:output_type -> StencilBox.clientapi.v1.UpdateRbacRoleResponse
-	83,  // 106: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:output_type -> StencilBox.clientapi.v1.DeleteRbacRoleResponse
-	85,  // 107: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
-	87,  // 108: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
-	89,  // 109: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:output_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
-	93,  // 110: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:output_type -> StencilBox.clientapi.v1.ListApiKeysResponse
-	95,  // 111: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:output_type -> StencilBox.clientapi.v1.CreateApiKeyResponse
-	97,  // 112: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:output_type -> StencilBox.clientapi.v1.UpdateApiKeyResponse
-	99,  // 113: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:output_type -> StencilBox.clientapi.v1.DeleteApiKeyResponse
-	70,  // [70:114] is the sub-list for method output_type
-	26,  // [26:70] is the sub-list for method input_type
-	26,  // [26:26] is the sub-list for extension type_name
-	26,  // [26:26] is the sub-list for extension extendee
-	0,   // [0:26] is the sub-list for field type_name
+	102, // 26: StencilBox.clientapi.v1.ListHealthIssuesResponse.issues:type_name -> StencilBox.clientapi.v1.HealthIssue
+	103, // 27: StencilBox.clientapi.v1.ListHealthIssuesResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
+	103, // 28: StencilBox.clientapi.v1.RunHealthChecksResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
+	0,   // 29: StencilBox.clientapi.v1.StencilBoxApiService.Init:input_type -> StencilBox.clientapi.v1.InitRequest
+	5,   // 30: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:input_type -> StencilBox.clientapi.v1.BuildRequest
+	7,   // 31: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:input_type -> StencilBox.clientapi.v1.GetTemplatesRequest
+	15,  // 32: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:input_type -> StencilBox.clientapi.v1.GetTemplateRequest
+	9,   // 33: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:input_type -> StencilBox.clientapi.v1.GetStatusRequest
+	11,  // 34: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:input_type -> StencilBox.clientapi.v1.GetBuildConfigsRequest
+	13,  // 35: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:input_type -> StencilBox.clientapi.v1.GetBuildConfigRequest
+	18,  // 36: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:input_type -> StencilBox.clientapi.v1.GetBuildHistoryRequest
+	20,  // 37: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:input_type -> StencilBox.clientapi.v1.GetCurrentUserRequest
+	22,  // 38: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:input_type -> StencilBox.clientapi.v1.GitPullRequest
+	25,  // 39: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:input_type -> StencilBox.clientapi.v1.ListDataFilesRequest
+	27,  // 40: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:input_type -> StencilBox.clientapi.v1.GetDataFileRequest
+	29,  // 41: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:input_type -> StencilBox.clientapi.v1.UpdateDataFileRequest
+	31,  // 42: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:input_type -> StencilBox.clientapi.v1.CreateBuildConfigRequest
+	33,  // 43: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:input_type -> StencilBox.clientapi.v1.CreateDataFileRequest
+	35,  // 44: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:input_type -> StencilBox.clientapi.v1.ClearBuildCacheRequest
+	37,  // 45: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:input_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
+	39,  // 46: StencilBox.clientapi.v1.StencilBoxApiService.Logout:input_type -> StencilBox.clientapi.v1.LogoutRequest
+	41,  // 47: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:input_type -> StencilBox.clientapi.v1.ChangePasswordRequest
+	44,  // 48: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:input_type -> StencilBox.clientapi.v1.GetUsersRequest
+	46,  // 49: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:input_type -> StencilBox.clientapi.v1.GetUserRequest
+	48,  // 50: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:input_type -> StencilBox.clientapi.v1.CreateUserRequest
+	50,  // 51: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:input_type -> StencilBox.clientapi.v1.DeleteUserRequest
+	52,  // 52: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:input_type -> StencilBox.clientapi.v1.ResetUserPasswordRequest
+	55,  // 53: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:input_type -> StencilBox.clientapi.v1.GetUserAccessRequest
+	57,  // 54: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:input_type -> StencilBox.clientapi.v1.SetUserGroupsRequest
+	59,  // 55: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:input_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
+	62,  // 56: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:input_type -> StencilBox.clientapi.v1.ListUserGroupsRequest
+	64,  // 57: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:input_type -> StencilBox.clientapi.v1.CreateUserGroupRequest
+	66,  // 58: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:input_type -> StencilBox.clientapi.v1.DeleteUserGroupRequest
+	68,  // 59: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:input_type -> StencilBox.clientapi.v1.GetUserGroupMembersRequest
+	70,  // 60: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:input_type -> StencilBox.clientapi.v1.SetUserGroupMembersRequest
+	74,  // 61: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:input_type -> StencilBox.clientapi.v1.ListRbacPermissionsRequest
+	76,  // 62: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:input_type -> StencilBox.clientapi.v1.ListRbacRolesRequest
+	78,  // 63: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:input_type -> StencilBox.clientapi.v1.CreateRbacRoleRequest
+	80,  // 64: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:input_type -> StencilBox.clientapi.v1.UpdateRbacRoleRequest
+	82,  // 65: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:input_type -> StencilBox.clientapi.v1.DeleteRbacRoleRequest
+	84,  // 66: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
+	86,  // 67: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
+	88,  // 68: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:input_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
+	92,  // 69: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:input_type -> StencilBox.clientapi.v1.ListApiKeysRequest
+	94,  // 70: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:input_type -> StencilBox.clientapi.v1.CreateApiKeyRequest
+	96,  // 71: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:input_type -> StencilBox.clientapi.v1.UpdateApiKeyRequest
+	98,  // 72: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:input_type -> StencilBox.clientapi.v1.DeleteApiKeyRequest
+	100, // 73: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:input_type -> StencilBox.clientapi.v1.SetDisplayNameRequest
+	104, // 74: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:input_type -> StencilBox.clientapi.v1.ListHealthIssuesRequest
+	106, // 75: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:input_type -> StencilBox.clientapi.v1.RunHealthChecksRequest
+	108, // 76: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:input_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
+	2,   // 77: StencilBox.clientapi.v1.StencilBoxApiService.Init:output_type -> StencilBox.clientapi.v1.InitResponse
+	6,   // 78: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:output_type -> StencilBox.clientapi.v1.BuildUpdateResponse
+	8,   // 79: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:output_type -> StencilBox.clientapi.v1.GetTemplatesResponse
+	16,  // 80: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:output_type -> StencilBox.clientapi.v1.GetTemplateResponse
+	10,  // 81: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:output_type -> StencilBox.clientapi.v1.GetStatusResponse
+	12,  // 82: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:output_type -> StencilBox.clientapi.v1.GetBuildConfigsResponse
+	14,  // 83: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:output_type -> StencilBox.clientapi.v1.GetBuildConfigResponse
+	19,  // 84: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:output_type -> StencilBox.clientapi.v1.GetBuildHistoryResponse
+	21,  // 85: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:output_type -> StencilBox.clientapi.v1.GetCurrentUserResponse
+	23,  // 86: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:output_type -> StencilBox.clientapi.v1.GitPullResponse
+	26,  // 87: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:output_type -> StencilBox.clientapi.v1.ListDataFilesResponse
+	28,  // 88: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:output_type -> StencilBox.clientapi.v1.GetDataFileResponse
+	30,  // 89: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:output_type -> StencilBox.clientapi.v1.UpdateDataFileResponse
+	32,  // 90: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:output_type -> StencilBox.clientapi.v1.CreateBuildConfigResponse
+	34,  // 91: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:output_type -> StencilBox.clientapi.v1.CreateDataFileResponse
+	36,  // 92: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:output_type -> StencilBox.clientapi.v1.ClearBuildCacheResponse
+	38,  // 93: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:output_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
+	40,  // 94: StencilBox.clientapi.v1.StencilBoxApiService.Logout:output_type -> StencilBox.clientapi.v1.LogoutResponse
+	42,  // 95: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:output_type -> StencilBox.clientapi.v1.ChangePasswordResponse
+	45,  // 96: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:output_type -> StencilBox.clientapi.v1.GetUsersResponse
+	47,  // 97: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:output_type -> StencilBox.clientapi.v1.GetUserResponse
+	49,  // 98: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:output_type -> StencilBox.clientapi.v1.CreateUserResponse
+	51,  // 99: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:output_type -> StencilBox.clientapi.v1.DeleteUserResponse
+	53,  // 100: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:output_type -> StencilBox.clientapi.v1.ResetUserPasswordResponse
+	56,  // 101: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:output_type -> StencilBox.clientapi.v1.GetUserAccessResponse
+	58,  // 102: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:output_type -> StencilBox.clientapi.v1.SetUserGroupsResponse
+	60,  // 103: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:output_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
+	63,  // 104: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:output_type -> StencilBox.clientapi.v1.ListUserGroupsResponse
+	65,  // 105: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:output_type -> StencilBox.clientapi.v1.CreateUserGroupResponse
+	67,  // 106: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:output_type -> StencilBox.clientapi.v1.DeleteUserGroupResponse
+	69,  // 107: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:output_type -> StencilBox.clientapi.v1.GetUserGroupMembersResponse
+	71,  // 108: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:output_type -> StencilBox.clientapi.v1.SetUserGroupMembersResponse
+	75,  // 109: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:output_type -> StencilBox.clientapi.v1.ListRbacPermissionsResponse
+	77,  // 110: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:output_type -> StencilBox.clientapi.v1.ListRbacRolesResponse
+	79,  // 111: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:output_type -> StencilBox.clientapi.v1.CreateRbacRoleResponse
+	81,  // 112: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:output_type -> StencilBox.clientapi.v1.UpdateRbacRoleResponse
+	83,  // 113: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:output_type -> StencilBox.clientapi.v1.DeleteRbacRoleResponse
+	85,  // 114: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
+	87,  // 115: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
+	89,  // 116: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:output_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
+	93,  // 117: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:output_type -> StencilBox.clientapi.v1.ListApiKeysResponse
+	95,  // 118: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:output_type -> StencilBox.clientapi.v1.CreateApiKeyResponse
+	97,  // 119: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:output_type -> StencilBox.clientapi.v1.UpdateApiKeyResponse
+	99,  // 120: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:output_type -> StencilBox.clientapi.v1.DeleteApiKeyResponse
+	101, // 121: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:output_type -> StencilBox.clientapi.v1.SetDisplayNameResponse
+	105, // 122: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:output_type -> StencilBox.clientapi.v1.ListHealthIssuesResponse
+	107, // 123: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:output_type -> StencilBox.clientapi.v1.RunHealthChecksResponse
+	109, // 124: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:output_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
+	77,  // [77:125] is the sub-list for method output_type
+	29,  // [29:77] is the sub-list for method input_type
+	29,  // [29:29] is the sub-list for extension type_name
+	29,  // [29:29] is the sub-list for extension extendee
+	0,   // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_StencilBox_clientapi_v1_clientapi_proto_init() }
@@ -5890,7 +6621,7 @@ func file_StencilBox_clientapi_v1_clientapi_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_StencilBox_clientapi_v1_clientapi_proto_rawDesc), len(file_StencilBox_clientapi_v1_clientapi_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   101,
+			NumMessages:   111,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

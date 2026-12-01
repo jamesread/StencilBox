@@ -8,7 +8,9 @@ require (
 	connectrpc.com/cors v0.1.0
 	github.com/PuerkitoBio/goquery v1.14.0
 	github.com/fsnotify/fsnotify v1.10.1
+	github.com/golang-jwt/jwt/v5 v5.3.1
 	github.com/google/uuid v1.6.0
+	github.com/jamesread/armature-health/v2 v2.0.2
 	github.com/jamesread/armature-iam v1.0.2
 	github.com/jamesread/golure v0.0.0-20261111213547-dc225fc15a30
 	github.com/mark3labs/mcp-go v1.5.0
@@ -30,7 +32,6 @@ require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/go-gorp/gorp/v3 v3.1.0 // indirect
 	github.com/goccy/go-yaml v1.19.2 // indirect
-	github.com/golang-jwt/jwt/v5 v5.3.1 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/jamesread/armature-httpauthshim v0.3.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect

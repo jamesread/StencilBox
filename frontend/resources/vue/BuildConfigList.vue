@@ -50,6 +50,11 @@
 					</router-link>
 			</template>
 
+			<template #cell-builtPage="{ row }">
+					<a v-if="row.builtPage" :href="row.builtPage" target="_blank">{{ row.builtPage }}</a>
+					<span v-else class = "subtle">No build yet</span>
+			</template>
+
 			<template #cell-status="{ row }">
 					<button v-if="row.errorMessage" type = "button" class = "tag bad" @click="showErrorMessage(row)">Error</button>
 					<span v-else class = "tag good">OK</span>
@@ -106,12 +111,14 @@ import Section from 'picocrank/vue/components/Section.vue';
 import Table from 'picocrank/vue/components/Table.vue';
 import CreateBuildConfigDialog from './CreateBuildConfigDialog.vue';
 import { useAppStatus } from '../../scripts/appStatus.js';
+import { builtPageUrl } from '../../scripts/buildUrl.js';
 
 const headers = ref([
-	{ label: 'Name', key: 'name', width: '25%', sortable: true },
-	{ label: 'Template', key: 'template', width: '25%', sortable: true },
-	{ label: 'Filename', key: 'filename', width: '25%' },
-	{ label: 'Status', key: 'status', width: '25%' }
+	{ label: 'Name', key: 'name', width: '20%', sortable: true },
+	{ label: 'Template', key: 'template', width: '20%', sortable: true },
+	{ label: 'Filename', key: 'filename', width: '20%' },
+	{ label: 'Built page', key: 'builtPage', width: '30%' },
+	{ label: 'Status', key: 'status', width: '10%' }
 ])
 
 const buildConfigs = ref([]);
@@ -137,6 +144,7 @@ async function getBuildConfigs() {
 		configs.sort((a, b) => a.name.localeCompare(b.name));
 		configs = configs.map(c => {
 			c.statusClass = c.status === 'OK' ? 'good' : c.status === 'error' ? 'critical' : 'unknown';
+			c.builtPage = c.hasBuild ? builtPageUrl(c.externalUrl, c.outputDir) : '';
 			return c;
 		});
 
