@@ -17,6 +17,21 @@
 		</Navigation>
 	</Section>
 
+	<Section v-if="databaseEnabled" title="Display name" subtitle="Shown in the header instead of your username." :icon="UserEditIcon">
+		<FormLayout @submit.prevent="saveDisplayName">
+			<FormField label="Display name" for="display-name" :description="'Up to 64 characters. Leave empty to show your username (' + (appStatus?.username || '') + ').'">
+				<input id="display-name" v-model="displayName" type="text" maxlength="64" autocomplete="name" :disabled="savingName" />
+			</FormField>
+			<NotificationBlock v-if="nameError" type="error" :message="nameError" />
+			<NotificationBlock v-if="nameStatus" type="success" :message="nameStatus" />
+			<template #actions>
+				<button type="submit" class="good" :disabled="savingName || displayName.trim() === (appStatus?.displayName || '')">
+					{{ savingName ? 'Saving…' : 'Save' }}
+				</button>
+			</template>
+		</FormLayout>
+	</Section>
+
 	<Section v-if="databaseEnabled" title="Change password" :icon="LockPasswordIcon">
 		<FormLayout @submit.prevent="changePassword">
 			<FormField label="Current password" for="current-password">
@@ -38,9 +53,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, nextTick, watch } from 'vue'
 import { HugeiconsIcon } from '@hugeicons/vue'
-import { Key01Icon, LockPasswordIcon, Logout03Icon, ShieldKeyIcon, UserIcon } from '@hugeicons/core-free-icons'
+import { Key01Icon, LockPasswordIcon, Logout03Icon, ShieldKeyIcon, UserEditIcon, UserIcon } from '@hugeicons/core-free-icons'
 import Section from 'picocrank/vue/components/Section.vue'
 import Navigation from 'picocrank/vue/components/Navigation.vue'
 import NavigationGrid from 'picocrank/vue/components/NavigationGrid.vue'
@@ -59,6 +74,29 @@ const next = ref('')
 const confirmNext = ref('')
 const passwordError = ref('')
 const passwordStatus = ref('')
+const displayName = ref(appStatus.value?.displayName || '')
+const savingName = ref(false)
+const nameError = ref('')
+const nameStatus = ref('')
+
+watch(() => appStatus.value?.displayName, (name) => {
+	displayName.value = name || ''
+})
+
+async function saveDisplayName() {
+	nameError.value = ''
+	nameStatus.value = ''
+	savingName.value = true
+	try {
+		const res = await window.client.setDisplayName({ displayName: displayName.value })
+		await fetchAppStatus({ force: true })
+		nameStatus.value = res.displayName ? 'Display name saved.' : 'Display name cleared.'
+	} catch (e) {
+		nameError.value = errorMessage(e, 'Failed to save display name')
+	} finally {
+		savingName.value = false
+	}
+}
 
 async function logout() {
 	loggingOut.value = true

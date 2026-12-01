@@ -33,6 +33,7 @@ var localhostPermissions = []string{
 	PermissionBuildConfigsGitPull,
 	PermissionDataFilesEdit,
 	PermissionBuildConfigsManage,
+	PermissionSystemHealth,
 }
 
 // forwardingHeaders mark a request that came through a proxy. On the same host a proxy makes

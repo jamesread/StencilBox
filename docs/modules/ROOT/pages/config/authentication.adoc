@@ -94,17 +94,7 @@ curl -X POST https://stencilbox.example.com/api/StencilBox.clientapi.v1.StencilB
 The `auth` block in `config.yaml` configures https://github.com/jamesread/httpauthshim[httpauthshim]. Users signed in this way are still StencilBox users, and still get their access from groups.
 
 JWT (for example Cloudflare Access, or an OAuth2 proxy that issues JWTs)::
-StencilBox creates the user on their first visit and adds them to `Everyone`. Give them more access by adding them to groups.
-+
-[source,yaml]
-----
-auth:
-  jwt:
-    certsUrl: https://example.cloudflareaccess.com/cdn-cgi/access/certs
-    aud: your-application-audience-tag
-    claimUsername: email
-    header: Cf-Access-Jwt-Assertion
-----
+See <<_single_sign_on_with_jwt>>.
 
 Trusted headers::
 A reverse proxy sets the username in a header. The user must already exist in StencilBox.
@@ -123,9 +113,39 @@ Set `auth.mtls.enabled: true` to accept client certificates. See the httpauthshi
 
 The `auth.localUsers` option from earlier versions of StencilBox is no longer used. Create those users in the web UI instead.
 
+=== Single sign-on with JWT
+
+StencilBox can trust a signed JWT added by an authenticating reverse proxy, such as https://developers.cloudflare.com/cloudflare-one/policies/access/[Cloudflare Access]. Users who reach StencilBox through the proxy are signed in automatically, without using the login form.
+
+.config.yaml
+[source,yaml]
+----
+auth:
+  jwt:
+    certsUrl: "https://<team>.cloudflareaccess.com/cdn-cgi/access/certs"
+    issuer: "https://<team>.cloudflareaccess.com"
+    aud: "<Access application AUD tag>"
+    claimUsername: "email"
+    header: "Cf-Access-Jwt-Assertion"
+    cookieName: "CF_Authorization"
+----
+
+* `certsUrl` is the JWKS endpoint used to verify the token signature. `pubKeyPath` (an RSA public key file) or `hmacSecret` can be used instead.
+* `issuer` and `aud` must match the token claims.
+* `claimUsername` is the claim used as the StencilBox username.
+* `header` and `cookieName` say where the token is read from; set either or both.
+
+Restart StencilBox after changing `config.yaml`. The startup log shows `jwt_configured=true`, and `httpauthshim: JWT header authentication enabled` (and `... cookie ...`) when it is active.
+
+Users:: The first time a JWT user visits, StencilBox creates their account automatically (`created_by: sso-autocreated`) and adds it to the `Everyone` group. Give them more access by adding them to groups. Usernames are matched exactly, so an existing local account with the same username (for example the email address) is used as-is.
+
+Signing out:: Signing out of a JWT session does not end the proxy's session. Instead StencilBox sets a `stencilbox-sso-off` cookie in that browser, and ignores the JWT while it is present. The login form is shown, so you can sign in with a username and password instead. To go back to the JWT user, choose *Sign in with Single Sign-On* on the login form. This clears the cookie and signs you in from the proxy again.
+
+NOTE: Only enable this when StencilBox is reachable *solely* through the authenticating proxy, and always set `issuer` and `aud`.
+
 == Session cookies
 
-The login form sets an `HttpOnly`, `SameSite=Strict` cookie called `stencilbox-sid`. The cookie is marked `Secure` when the request arrived over HTTPS, either directly or through a proxy that sets `X-Forwarded-Proto: https`.
+The login form sets an `HttpOnly`, `SameSite=Strict` cookie called `stencilbox-sid`. Signing out of a single sign-on session also sets `stencilbox-sso-off` (see <<_single_sign_on_with_jwt>>). The cookie is marked `Secure` when the request arrived over HTTPS, either directly or through a proxy that sets `X-Forwarded-Proto: https`.
 
 == Environment variables
 

@@ -2,6 +2,10 @@
 
 You can set `STENCILBOX_BUILD_URL_BASE` to specify the base URL for build URLs. This is useful if you are running Stencilbox behind a reverse proxy or in a different environment.
 
+For example, with `STENCILBOX_BUILD_URL_BASE=https://sites.example.com`, a build config with `output_dir: homepage` is published at `https://sites.example.com/homepage`. When it is not set, the web UI uses its own address instead.
+
+The web UI shows this base as *External URL base* on the System page, and the full URL of each built page in the *Built page* column of the build configs list and as *Build URL* on each build config's page ("No build yet" until it has been built). A health check on the System page warns when the value is not an absolute `http://` or `https://` URL.
+
 == Web UI URL
 
 Templates receive `{{ .webuiUrl }}`, a link to the StencilBox web UI for the build config that generated the page.

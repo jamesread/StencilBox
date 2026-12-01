@@ -37,6 +37,11 @@ message BuildConfig {
   string error_message = 8;
   bool in_container = 9;
   string datafiles_path = 10;
+  // Fully external URL of the built page: STENCILBOX_BUILD_URL_BASE + "/" + output_dir. Empty
+  // when the base is not set (the web UI then uses its own address).
+  string external_url = 11;
+  // true once the output directory holds a build.
+  bool has_build = 12;
 }
 
 message BuildRequest {
@@ -90,6 +95,12 @@ message GetStatusResponse {
   // false when StencilBox runs without a database: no logins, IAM or API keys, and only
   // requests from localhost are accepted.
   bool database_enabled = 13;
+  // External URL base for built pages (STENCILBOX_BUILD_URL_BASE); empty when not set.
+  string build_url_base = 14;
+  // External URL base for the web UI (STENCILBOX_WEBUI_URL_BASE); empty when not set.
+  string webui_url_base = 15;
+  // The caller's display name; empty when not set (show username instead).
+  string display_name = 16;
 }
 
 message GetBuildConfigsRequest {
@@ -141,6 +152,7 @@ message GetCurrentUserRequest {
 message GetCurrentUserResponse {
   string username = 1;
   bool is_authenticated = 2;
+  string display_name = 3;
 }
 
 message GitPullRequest {
@@ -549,6 +561,77 @@ message DeleteApiKeyResponse {
   bool success = 1;
 }
 
+// The caller's own display name, shown in the header instead of their username.
+message SetDisplayNameRequest {
+  // Trimmed; at most 64 characters, no control characters; empty clears it.
+  string display_name = 1;
+}
+
+message SetDisplayNameResponse {
+  // As saved.
+  string display_name = 1;
+}
+
+// An issue found by a health check (github.com/jamesread/armature-health).
+message HealthIssue {
+  int64 id = 1;
+  string check_id = 2;
+  string check_title = 3;
+  string issue_key = 4;
+  // "info", "warning" or "error".
+  string severity = 5;
+  string title = 6;
+  string detail = 7;
+  // Web UI path where the problem can be fixed; empty when none.
+  string link = 8;
+  int64 first_seen_unix = 9;
+  int64 last_seen_unix = 10;
+  int32 occurrences = 11;
+  // 0 while open.
+  int64 resolved_at_unix = 12;
+  // 0 when not acknowledged.
+  int64 acknowledged_at_unix = 13;
+}
+
+message HealthCheckStatus {
+  string check_id = 1;
+  string title = 2;
+  // 0 when the check has not run yet.
+  int64 last_run_unix = 3;
+  int64 duration_ms = 4;
+  // "ok", "failed" or "pending".
+  string status = 5;
+  string error = 6;
+}
+
+message ListHealthIssuesRequest {
+  bool include_resolved = 1;
+  bool include_acknowledged = 2;
+}
+
+message ListHealthIssuesResponse {
+  repeated HealthIssue issues = 1;
+  repeated HealthCheckStatus checks = 2;
+}
+
+message RunHealthChecksRequest {
+  // Empty runs every check.
+  string check_id = 1;
+}
+
+message RunHealthChecksResponse {
+  repeated HealthCheckStatus checks = 1;
+}
+
+message AcknowledgeHealthIssueRequest {
+  int64 id = 1;
+  // false un-acknowledges.
+  bool acknowledged = 2;
+}
+
+message AcknowledgeHealthIssueResponse {
+}
+
 service StencilBoxApiService {
   rpc Init(InitRequest) returns (InitResponse);
 
@@ -614,4 +697,10 @@ service StencilBoxApiService {
   rpc CreateApiKey(CreateApiKeyRequest) returns (CreateApiKeyResponse);
   rpc UpdateApiKey(UpdateApiKeyRequest) returns (UpdateApiKeyResponse);
   rpc DeleteApiKey(DeleteApiKeyRequest) returns (DeleteApiKeyResponse);
+
+  rpc SetDisplayName(SetDisplayNameRequest) returns (SetDisplayNameResponse);
+
+  rpc ListHealthIssues(ListHealthIssuesRequest) returns (ListHealthIssuesResponse);
+  rpc RunHealthChecks(RunHealthChecksRequest) returns (RunHealthChecksResponse);
+  rpc AcknowledgeHealthIssue(AcknowledgeHealthIssueRequest) returns (AcknowledgeHealthIssueResponse);
 }

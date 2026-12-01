@@ -20,6 +20,7 @@ const (
 	PermissionBuildConfigsGitPull = "buildconfigs.git-pull"
 	PermissionDataFilesEdit       = "datafiles.edit"
 	PermissionBuildConfigsManage  = "buildconfigs.manage"
+	PermissionSystemHealth        = "system.health"
 )
 
 // APIKeyScope narrows what an API key can do. Its owner's current permissions are always the

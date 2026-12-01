@@ -23,6 +23,11 @@ var procedurePermissions = map[string]string{
 	clientapiconnect.StencilBoxApiServiceCreateDataFileProcedure:    PermissionBuildConfigsManage,
 	clientapiconnect.StencilBoxApiServiceGitPullProcedure:           PermissionBuildConfigsGitPull,
 
+	// Health checks on the System page.
+	clientapiconnect.StencilBoxApiServiceListHealthIssuesProcedure:       PermissionSystemHealth,
+	clientapiconnect.StencilBoxApiServiceRunHealthChecksProcedure:        PermissionSystemHealth,
+	clientapiconnect.StencilBoxApiServiceAcknowledgeHealthIssueProcedure: PermissionSystemHealth,
+
 	// Users. GetUsers stays on app.access so pickers work; details need users.view.
 	clientapiconnect.StencilBoxApiServiceGetUserProcedure:           rbac.PermissionUsersView,
 	clientapiconnect.StencilBoxApiServiceGetUserAccessProcedure:     rbac.PermissionUsersView,
