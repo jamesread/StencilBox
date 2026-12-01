@@ -371,10 +371,11 @@ func (c *ClientApi) GetUsers(ctx context.Context, _ *connect.Request[pb.GetUsers
 	if err != nil {
 		return nil, internalErr("list users", err)
 	}
+	names := c.displayNames(ctx)
 	users := make([]*pb.IamUser, 0, len(rows))
 	for i := range rows {
-		// Pickers only need id and username; details stay behind users.view on GetUser.
-		users = append(users, &pb.IamUser{Id: toInt32(rows[i].ID), Username: rows[i].Username})
+		// Pickers only need id, username and display name; details stay behind users.view on GetUser.
+		users = append(users, &pb.IamUser{Id: toInt32(rows[i].ID), Username: rows[i].Username, DisplayName: names[rows[i].ID]})
 	}
 	return connect.NewResponse(&pb.GetUsersResponse{Users: users}), nil
 }
@@ -388,7 +389,9 @@ func (c *ClientApi) GetUser(ctx context.Context, req *connect.Request[pb.GetUser
 	if err != nil {
 		return nil, err
 	}
-	return connect.NewResponse(&pb.GetUserResponse{User: iamUserToProto(user)}), nil
+	pbUser := iamUserToProto(user)
+	pbUser.DisplayName = c.displayNameOf(ctx, user.ID)
+	return connect.NewResponse(&pb.GetUserResponse{User: pbUser}), nil
 }
 
 func loadUser(ctx context.Context, st store.Store, id int) (*store.UserAccountRow, error) {

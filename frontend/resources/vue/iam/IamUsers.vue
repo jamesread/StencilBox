@@ -49,6 +49,10 @@
 				<strong>{{ row.username }}</strong>
 				<span v-if="row.username === appStatus?.username" class="tag note">you</span>
 			</template>
+			<template #cell-displayName="{ row }">
+				<span v-if="row.displayName">{{ row.displayName }}</span>
+				<span v-else class="subtle">—</span>
+			</template>
 			<template #cell-actions="{ row }">
 				<button
 					type="button"
@@ -91,7 +95,10 @@ const canCreate = computed(() => hasPermission('users.create'))
 const canDelete = computed(() => hasPermission('users.delete'))
 
 const headers = computed(() => {
-	const h = [{ key: 'username', label: 'Username', sortable: true }]
+	const h = [
+		{ key: 'username', label: 'Username', sortable: true },
+		{ key: 'displayName', label: 'Display name', sortable: true },
+	]
 	if (canDelete.value) {
 		h.push({ key: 'actions', label: '', width: '6rem' })
 	}

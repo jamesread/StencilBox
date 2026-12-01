@@ -13,6 +13,12 @@
 				</span>
 			</template>
 
+			<template #cell-builtBy="{ row }">
+				<span v-if="row.builtBy" :title="row.builtBy">{{ row.builtByDisplayName || row.builtBy }}</span>
+				<span v-else-if="row.isAutoRebuild" class="subtle">Automatic</span>
+				<span v-else class="subtle">—</span>
+			</template>
+
 			<template #cell-type="{ row }">
 				<span v-if="row.isAutoRebuild" class="tag">Auto-rebuild</span>
 				<span v-else class="tag">Manual</span>
@@ -30,7 +36,7 @@
 			</template>
 
 			<template #cell-buildUrl="{ row }">
-				<span v-if="row.buildUrl">
+				<span v-if="row.buildUrl && !row.isError">
 					<a :href="row.buildUrl" target="_blank">View</a>
 				</span>
 				<span v-else class="subtle">N/A</span>
@@ -63,6 +69,7 @@ const headers = [
 	{ label: 'Time', key: 'timestamp', sortable: true },
 	{ label: 'Duration', key: 'durationMs', sortable: true },
 	{ label: 'Status', key: 'status', sortable: false },
+	{ label: 'Built by', key: 'builtBy', sortable: false },
 	{ label: 'Type', key: 'type', sortable: false },
 	{ label: 'Output Size', key: 'outputSize', sortable: false },
 	{ label: 'Build URL', key: 'buildUrl', sortable: false }
@@ -128,9 +135,10 @@ async function loadHistory() {
 		history.value = response.entries.map(entry => {
 			const processed = { ...entry };
 
-			// If buildUrl is empty but we have outputDir, construct it
+			// Without a URL base, link to this server. Entries record the output dir they were
+			// built to; older entries fall back to the build config's current one.
 			if (!processed.buildUrl) {
-				processed.buildUrl = builtPageUrl('', props.outputDir);
+				processed.buildUrl = builtPageUrl('', processed.outputDir || props.outputDir);
 			}
 
 			return processed;

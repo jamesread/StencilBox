@@ -385,8 +385,6 @@
 		lastBuildUpdate.value = update;
 
 		appendBuildLogLine(update.status);
-
-		console.log('Build update:', update);
 		updateBuildUrl();
 
 		if (update.isComplete) {

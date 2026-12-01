@@ -1,0 +1,11 @@
+title: My Favorite Sites
+
+categories:
+  - title: Tech community
+    links:
+      - url: news.ycombinator.com
+        title: Hacker News
+        description: Tech news and discussion
+
+      - url: lobste.rs
+        title: Lobsters

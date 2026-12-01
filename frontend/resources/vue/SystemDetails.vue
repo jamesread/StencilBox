@@ -149,7 +149,7 @@
 		running.value = true
 		try {
 			await window.client.runHealthChecks({})
-			await loadHealth()
+			await Promise.all([loadHealth(), fetchAppStatus({ force: true })])
 		} catch (e) {
 			healthError.value = errorMessage(e, 'Could not run health checks')
 		} finally {
@@ -161,7 +161,7 @@
 		acknowledging.value = issue.id
 		try {
 			await window.client.acknowledgeHealthIssue({ id: issue.id, acknowledged: true })
-			await loadHealth()
+			await Promise.all([loadHealth(), fetchAppStatus({ force: true })])
 		} catch (e) {
 			healthError.value = errorMessage(e, 'Could not acknowledge the issue')
 		} finally {

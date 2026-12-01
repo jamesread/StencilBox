@@ -66,3 +66,57 @@ func (c *ClientApi) displayNameOf(ctx context.Context, userID int) string {
 	}
 	return name.String
 }
+
+// displayNames maps user IDs to their display names, for users that have one. It returns an
+// empty map without a database or when the names cannot be read: callers fall back to usernames.
+func (c *ClientApi) displayNames(ctx context.Context) map[int]string {
+	out := map[int]string{}
+	c.scanDisplayNames(ctx, `SELECT id, display_name FROM user_accounts WHERE display_name IS NOT NULL AND display_name <> ''`, func(rows *sql.Rows) error {
+		var id int
+		var name string
+		if err := rows.Scan(&id, &name); err != nil {
+			return err
+		}
+		out[id] = name
+		return nil
+	})
+	return out
+}
+
+// displayNamesByUsername is displayNames keyed by username, for records that store a username.
+func (c *ClientApi) displayNamesByUsername(ctx context.Context) map[string]string {
+	out := map[string]string{}
+	c.scanDisplayNames(ctx, `SELECT username, display_name FROM user_accounts WHERE display_name IS NOT NULL AND display_name <> ''`, func(rows *sql.Rows) error {
+		var username, name string
+		if err := rows.Scan(&username, &name); err != nil {
+			return err
+		}
+		out[username] = name
+		return nil
+	})
+	return out
+}
+
+// scanDisplayNames runs query and calls scan for each row, logging (not returning) failures.
+func (c *ClientApi) scanDisplayNames(ctx context.Context, query string, scan func(*sql.Rows) error) {
+	if c.iamDB == nil {
+		return
+	}
+	rows, err := c.iamDB.QueryContext(ctx, query)
+	if err == nil {
+		err = scanRows(rows, scan)
+	}
+	if err != nil {
+		log.WithError(err).Warn("Could not read display names")
+	}
+}
+
+// scanRows calls scan for each row, then closes rows.
+func scanRows(rows *sql.Rows, scan func(*sql.Rows) error) error {
+	for rows.Next() {
+		if err := scan(rows); err != nil {
+			return errors.Join(err, rows.Close())
+		}
+	}
+	return errors.Join(rows.Err(), rows.Close())
+}

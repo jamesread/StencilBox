@@ -17,12 +17,12 @@ func TestBuildHistoryPersists(t *testing.T) {
 		historyPath:  path,
 	}
 
-	api.recordBuildHistory("site", &generator.BuildStatus{Message: "ok"}, "site", true, 0)
+	api.recordBuildHistory("site", &generator.BuildStatus{Message: "ok"}, "site", "", true, 0)
 
 	reloaded := loadBuildHistory(path)
 	entries := reloaded["site"]
 
-	if len(entries) != 1 || entries[0].Status != "ok" || !entries[0].IsAutoRebuild {
+	if len(entries) != 1 || entries[0].Status != "ok" || !entries[0].IsAutoRebuild || entries[0].OutputDir != "site" {
 		t.Fatalf("unexpected reloaded history: %+v", reloaded)
 	}
 }
