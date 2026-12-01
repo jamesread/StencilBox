@@ -1,0 +1,10 @@
+title: My apps
+
+categories:
+  - title: Code forges
+    links:
+      - url: github.com
+        title: GitHub
+
+      - url: gitlab.com
+        title: GitLab

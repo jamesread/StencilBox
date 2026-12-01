@@ -1,7 +1,7 @@
 // Starts the StencilBox service with -configdir and runs mocha.
 
 import { spawn } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,7 +9,7 @@ import waitOn from 'wait-on'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const repoRoot = join(__dirname, '..')
-const testsDir = join(__dirname, 'tests')
+const fixturesDir = join(__dirname, 'fixtures')
 const serviceBin = join(repoRoot, 'service', 'StencilBox')
 const frontendDist = join(repoRoot, 'frontend', 'dist')
 const testPort = process.env.STENCILBOX_TEST_PORT || process.env.PORT || '18080'
@@ -24,17 +24,23 @@ async function main() {
     throw new Error(`Frontend build not found at ${frontendDist}. Run "make frontend" from the repository root first.`)
   }
 
-  // A fresh database per run, so the default admin/admin account always exists.
-  const dbDir = mkdtempSync(join(tmpdir(), 'stencilbox-it-'))
-  process.on('exit', () => rmSync(dbDir, { recursive: true, force: true }))
+  // A throwaway config directory per run: a fresh database (so the default admin/admin
+  // account always exists), a copy of the fixture build configs, and somewhere for built
+  // sites and build history. Tests that create or edit files never touch the repository.
+  const runDir = mkdtempSync(join(tmpdir(), 'stencilbox-it-'))
+  process.on('exit', () => rmSync(runDir, { recursive: true, force: true }))
+  cpSync(join(fixturesDir, 'config.yaml'), join(runDir, 'config.yaml'))
+  cpSync(join(fixturesDir, 'buildconfigs'), join(runDir, 'buildconfigs'), { recursive: true })
 
   const env = {
     ...process.env,
     PORT: testPort,
-    STENCILBOX_DB_PATH: join(dbDir, 'stencilbox.db'),
+    STENCILBOX_DB_PATH: join(runDir, 'stencilbox.db'),
+    STENCILBOX_OUTPUT_DIR: join(runDir, 'output'),
+    STENCILBOX_STATE_DIR: runDir,
   }
 
-  const child = spawn(serviceBin, ['-configdir', testsDir], {
+  const child = spawn(serviceBin, ['-configdir', runDir], {
     cwd: join(repoRoot, 'service'),
     env,
     stdio: ['ignore', 'inherit', 'inherit'],

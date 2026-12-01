@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"google.golang.org/protobuf/proto"
 	"gopkg.in/yaml.v3"
 
 	"connectrpc.com/connect"
@@ -282,7 +283,7 @@ func (c *ClientApi) StartBuild(ctx context.Context, req *connect.Request[pb.Buil
 	}
 
 	// Record build history
-	c.recordBuildHistory(req.Msg.ConfigName, buildStatus, buildConfig.OutputDir, false, time.Since(buildStarted))
+	c.recordBuildHistory(req.Msg.ConfigName, buildStatus, buildConfig.OutputDir, actorName(ctx), false, time.Since(buildStarted))
 
 	return nil
 }
@@ -430,6 +431,7 @@ func (c *ClientApi) GetStatus(ctx context.Context, req *connect.Request[pb.GetSt
 	response.RbacIsSuperuser = au.RBAC != nil && au.RBAC.IsSuperuser
 	response.AdminUsesDefaultPassword = response.RbacIsSuperuser && c.defaultAdminPassword.Load()
 	response.DisplayName = c.displayNameOf(ctx, au.User.ID)
+	response.OpenHealthIssues = c.openHealthIssueCount(ctx, au)
 
 	if au.HasPermission(rbac.PermissionAppAccess) {
 		dir, _ := buildconfigs.GetConfigDir()
@@ -550,12 +552,13 @@ func (c *ClientApi) autoRebuild(configName string) {
 			log.Infof("Auto-rebuild completed successfully for %s", configName)
 		}
 
-		c.recordBuildHistory(configName, buildStatus, buildConfig.OutputDir, true, time.Since(buildStarted))
+		c.recordBuildHistory(configName, buildStatus, buildConfig.OutputDir, "", true, time.Since(buildStarted))
 	}()
 }
 
-// recordBuildHistory records a build completion in the history
-func (c *ClientApi) recordBuildHistory(configName string, buildStatus *generator.BuildStatus, relativePath string, isAutoRebuild bool, duration time.Duration) {
+// recordBuildHistory records a build completion in the history. builtBy is the username that
+// started the build, or "" for automatic rebuilds.
+func (c *ClientApi) recordBuildHistory(configName string, buildStatus *generator.BuildStatus, outputDir string, builtBy string, isAutoRebuild bool, duration time.Duration) {
 	c.historyMu.Lock()
 	defer c.historyMu.Unlock()
 
@@ -569,16 +572,11 @@ func (c *ClientApi) recordBuildHistory(configName string, buildStatus *generator
 		OutputSizeHumanReadable: buildStatus.OutputSizeHumanReadable,
 		IsAutoRebuild:           isAutoRebuild,
 		DurationMs:              duration.Milliseconds(),
-	}
-
-	// Build the build URL
-	if buildStatus.BuildUrlBase != "" {
-		entry.BuildUrl = buildStatus.BuildUrlBase + "/" + relativePath
-	} else {
-		// Store relative path only - client will construct full URL
-		// Note: BuildHistoryEntry doesn't have relativePath field, so we'll leave it empty
-		// The frontend will need to construct it from the config if needed
-		entry.BuildUrl = ""
+		OutputDir:               outputDir,
+		BuiltBy:                 builtBy,
+		// Empty when STENCILBOX_BUILD_URL_BASE is unset: the web UI then uses its own address
+		// with OutputDir, which is recorded so the link survives a later outputdir change.
+		BuildUrl: externalBuildURL(outputDir),
 	}
 
 	// Initialize history slice if needed
@@ -601,19 +599,29 @@ func (c *ClientApi) recordBuildHistory(configName string, buildStatus *generator
 
 // GetBuildHistory returns the build history for a specific config
 func (c *ClientApi) GetBuildHistory(ctx context.Context, req *connect.Request[pb.GetBuildHistoryRequest]) (*connect.Response[pb.GetBuildHistoryResponse], error) {
+	entries := c.buildHistoryCopy(req.Msg.ConfigName)
+	names := c.displayNamesByUsername(ctx)
+
+	for _, e := range entries {
+		e.BuiltByDisplayName = names[e.BuiltBy]
+	}
+
+	return connect.NewResponse(&pb.GetBuildHistoryResponse{Entries: entries}), nil
+}
+
+// buildHistoryCopy returns copies of a build config's history entries, so callers can fill in
+// per-request fields without touching the shared history.
+func (c *ClientApi) buildHistoryCopy(configName string) []*pb.BuildHistoryEntry {
 	c.historyMu.RLock()
 	defer c.historyMu.RUnlock()
 
-	history, exists := c.buildHistory[req.Msg.ConfigName]
-	if !exists {
-		history = []*pb.BuildHistoryEntry{}
+	history := c.buildHistory[configName]
+	entries := make([]*pb.BuildHistoryEntry, 0, len(history))
+	for _, e := range history {
+		entries = append(entries, proto.Clone(e).(*pb.BuildHistoryEntry))
 	}
 
-	response := &pb.GetBuildHistoryResponse{
-		Entries: history,
-	}
-
-	return connect.NewResponse(response), nil
+	return entries
 }
 
 // GetCurrentUser returns the logged-in user. Kept for API clients; the web UI uses GetStatus.

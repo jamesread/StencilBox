@@ -386,6 +386,13 @@ export declare type GetStatusResponse = Message<"StencilBox.clientapi.v1.GetStat
    * @generated from field: string display_name = 16;
    */
   displayName: string;
+
+  /**
+   * Unacknowledged error and warning health issues; 0 without system.health.
+   *
+   * @generated from field: int32 open_health_issues = 17;
+   */
+  openHealthIssues: number;
 };
 
 /**
@@ -531,6 +538,27 @@ export declare type BuildHistoryEntry = Message<"StencilBox.clientapi.v1.BuildHi
    * @generated from field: int64 duration_ms = 7;
    */
   durationMs: bigint;
+
+  /**
+   * The build config's output directory at build time, so links survive a later change.
+   *
+   * @generated from field: string output_dir = 8;
+   */
+  outputDir: string;
+
+  /**
+   * Username that started the build; empty for automatic rebuilds and older entries.
+   *
+   * @generated from field: string built_by = 9;
+   */
+  builtBy: string;
+
+  /**
+   * built_by's current display name, resolved when the history is read.
+   *
+   * @generated from field: string built_by_display_name = 10;
+   */
+  builtByDisplayName: string;
 };
 
 /**
@@ -1126,6 +1154,11 @@ export declare type IamUser = Message<"StencilBox.clientapi.v1.IamUser"> & {
    * @generated from field: bool has_password = 4;
    */
   hasPassword: boolean;
+
+  /**
+   * @generated from field: string display_name = 5;
+   */
+  displayName: string;
 };
 
 /**

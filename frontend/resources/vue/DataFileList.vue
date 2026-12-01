@@ -103,7 +103,6 @@ async function handleGitPull() {
 		if (response.success) {
 			// Reload data files after successful pull
 			await loadDataFiles();
-			console.log('Git pull successful:', response.message);
 		} else {
 			// Show error message
 			errorMessage.value = response.message || 'Git pull failed';

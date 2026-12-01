@@ -143,14 +143,12 @@ async function getBuildConfigs() {
 		let configs = response.buildConfigs;
 		configs.sort((a, b) => a.name.localeCompare(b.name));
 		configs = configs.map(c => {
-			c.statusClass = c.status === 'OK' ? 'good' : c.status === 'error' ? 'critical' : 'unknown';
 			c.builtPage = c.hasBuild ? builtPageUrl(c.externalUrl, c.outputDir) : '';
 			return c;
 		});
 
 		buildConfigs.value = configs;
 		canGitPull.value = response.canGitPull;
-		console.log('Build configs loaded:', buildConfigs.value);
 	} catch (error) {
 		console.error('Error loading build configs:', error);
 	}
@@ -168,8 +166,6 @@ async function handleGitPull() {
 		if (response.success) {
 			// Reload build configs after successful pull
 			await getBuildConfigs();
-			// Show success message (you might want to add a toast/notification here)
-			console.log('Git pull successful:', response.message);
 		} else {
 			// Show error message
 			errorMessage.value = response.message || 'Git pull failed';

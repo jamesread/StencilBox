@@ -101,6 +101,8 @@ message GetStatusResponse {
   string webui_url_base = 15;
   // The caller's display name; empty when not set (show username instead).
   string display_name = 16;
+  // Unacknowledged error and warning health issues; 0 without system.health.
+  int32 open_health_issues = 17;
 }
 
 message GetBuildConfigsRequest {
@@ -136,6 +138,12 @@ message BuildHistoryEntry {
   bool is_auto_rebuild = 6;
   // Wall-clock build duration from start to completion (milliseconds).
   int64 duration_ms = 7;
+  // The build config's output directory at build time, so links survive a later change.
+  string output_dir = 8;
+  // Username that started the build; empty for automatic rebuilds and older entries.
+  string built_by = 9;
+  // built_by's current display name, resolved when the history is read.
+  string built_by_display_name = 10;
 }
 
 message GetBuildHistoryRequest {
@@ -288,6 +296,7 @@ message IamUser {
   string username = 2;
   string created_by = 3;
   bool has_password = 4;
+  string display_name = 5;
 }
 
 message GetUsersRequest {

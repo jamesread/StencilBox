@@ -1,0 +1,9 @@
+# The real sidebar example clones a large icon repo; this fixture only needs a second build config.
+name: My sidebar of apps
+
+outputdir: sidebar
+
+template: links-homepage
+
+datafiles:
+  links: data/sidebar-links.yml

@@ -674,9 +674,11 @@ type GetStatusResponse struct {
 	// External URL base for the web UI (STENCILBOX_WEBUI_URL_BASE); empty when not set.
 	WebuiUrlBase string `protobuf:"bytes,15,opt,name=webui_url_base,json=webuiUrlBase,proto3" json:"webui_url_base,omitempty"`
 	// The caller's display name; empty when not set (show username instead).
-	DisplayName   string `protobuf:"bytes,16,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DisplayName string `protobuf:"bytes,16,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	// Unacknowledged error and warning health issues; 0 without system.health.
+	OpenHealthIssues int32 `protobuf:"varint,17,opt,name=open_health_issues,json=openHealthIssues,proto3" json:"open_health_issues,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetStatusResponse) Reset() {
@@ -805,6 +807,13 @@ func (x *GetStatusResponse) GetDisplayName() string {
 		return x.DisplayName
 	}
 	return ""
+}
+
+func (x *GetStatusResponse) GetOpenHealthIssues() int32 {
+	if x != nil {
+		return x.OpenHealthIssues
+	}
+	return 0
 }
 
 type GetBuildConfigsRequest struct {
@@ -1080,9 +1089,15 @@ type BuildHistoryEntry struct {
 	BuildUrl                string                 `protobuf:"bytes,5,opt,name=build_url,json=buildUrl,proto3" json:"build_url,omitempty"`
 	IsAutoRebuild           bool                   `protobuf:"varint,6,opt,name=is_auto_rebuild,json=isAutoRebuild,proto3" json:"is_auto_rebuild,omitempty"`
 	// Wall-clock build duration from start to completion (milliseconds).
-	DurationMs    int64 `protobuf:"varint,7,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DurationMs int64 `protobuf:"varint,7,opt,name=duration_ms,json=durationMs,proto3" json:"duration_ms,omitempty"`
+	// The build config's output directory at build time, so links survive a later change.
+	OutputDir string `protobuf:"bytes,8,opt,name=output_dir,json=outputDir,proto3" json:"output_dir,omitempty"`
+	// Username that started the build; empty for automatic rebuilds and older entries.
+	BuiltBy string `protobuf:"bytes,9,opt,name=built_by,json=builtBy,proto3" json:"built_by,omitempty"`
+	// built_by's current display name, resolved when the history is read.
+	BuiltByDisplayName string `protobuf:"bytes,10,opt,name=built_by_display_name,json=builtByDisplayName,proto3" json:"built_by_display_name,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *BuildHistoryEntry) Reset() {
@@ -1162,6 +1177,27 @@ func (x *BuildHistoryEntry) GetDurationMs() int64 {
 		return x.DurationMs
 	}
 	return 0
+}
+
+func (x *BuildHistoryEntry) GetOutputDir() string {
+	if x != nil {
+		return x.OutputDir
+	}
+	return ""
+}
+
+func (x *BuildHistoryEntry) GetBuiltBy() string {
+	if x != nil {
+		return x.BuiltBy
+	}
+	return ""
+}
+
+func (x *BuildHistoryEntry) GetBuiltByDisplayName() string {
+	if x != nil {
+		return x.BuiltByDisplayName
+	}
+	return ""
 }
 
 type GetBuildHistoryRequest struct {
@@ -2500,6 +2536,7 @@ type IamUser struct {
 	Username      string                 `protobuf:"bytes,2,opt,name=username,proto3" json:"username,omitempty"`
 	CreatedBy     string                 `protobuf:"bytes,3,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	HasPassword   bool                   `protobuf:"varint,4,opt,name=has_password,json=hasPassword,proto3" json:"has_password,omitempty"`
+	DisplayName   string                 `protobuf:"bytes,5,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2560,6 +2597,13 @@ func (x *IamUser) GetHasPassword() bool {
 		return x.HasPassword
 	}
 	return false
+}
+
+func (x *IamUser) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 type GetUsersRequest struct {
@@ -5965,7 +6009,7 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x13GetTemplatesRequest\"W\n" +
 	"\x14GetTemplatesResponse\x12?\n" +
 	"\ttemplates\x18\x01 \x03(\v2!.StencilBox.clientapi.v1.TemplateR\ttemplates\"\x12\n" +
-	"\x10GetStatusRequest\"\xcc\x04\n" +
+	"\x10GetStatusRequest\"\xfa\x04\n" +
 	"\x11GetStatusResponse\x12!\n" +
 	"\fin_container\x18\x02 \x01(\bR\vinContainer\x12%\n" +
 	"\x0etemplates_path\x18\x04 \x01(\tR\rtemplatesPath\x12\x1f\n" +
@@ -5983,7 +6027,8 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x10database_enabled\x18\r \x01(\bR\x0fdatabaseEnabled\x12$\n" +
 	"\x0ebuild_url_base\x18\x0e \x01(\tR\fbuildUrlBase\x12$\n" +
 	"\x0ewebui_url_base\x18\x0f \x01(\tR\fwebuiUrlBase\x12!\n" +
-	"\fdisplay_name\x18\x10 \x01(\tR\vdisplayName\"\x18\n" +
+	"\fdisplay_name\x18\x10 \x01(\tR\vdisplayName\x12,\n" +
+	"\x12open_health_issues\x18\x11 \x01(\x05R\x10openHealthIssues\"\x18\n" +
 	"\x16GetBuildConfigsRequest\"\x86\x01\n" +
 	"\x17GetBuildConfigsResponse\x12I\n" +
 	"\rbuild_configs\x18\x01 \x03(\v2$.StencilBox.clientapi.v1.BuildConfigR\fbuildConfigs\x12 \n" +
@@ -5997,7 +6042,7 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x12GetTemplateRequest\x12#\n" +
 	"\rtemplate_name\x18\x01 \x01(\tR\ftemplateName\"T\n" +
 	"\x13GetTemplateResponse\x12=\n" +
-	"\btemplate\x18\x01 \x01(\v2!.StencilBox.clientapi.v1.TemplateR\btemplate\"\x87\x02\n" +
+	"\btemplate\x18\x01 \x01(\v2!.StencilBox.clientapi.v1.TemplateR\btemplate\"\xf4\x02\n" +
 	"\x11BuildHistoryEntry\x12\x1c\n" +
 	"\ttimestamp\x18\x01 \x01(\x03R\ttimestamp\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x19\n" +
@@ -6006,7 +6051,12 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\tbuild_url\x18\x05 \x01(\tR\bbuildUrl\x12&\n" +
 	"\x0fis_auto_rebuild\x18\x06 \x01(\bR\risAutoRebuild\x12\x1f\n" +
 	"\vduration_ms\x18\a \x01(\x03R\n" +
-	"durationMs\"9\n" +
+	"durationMs\x12\x1d\n" +
+	"\n" +
+	"output_dir\x18\b \x01(\tR\toutputDir\x12\x19\n" +
+	"\bbuilt_by\x18\t \x01(\tR\abuiltBy\x121\n" +
+	"\x15built_by_display_name\x18\n" +
+	" \x01(\tR\x12builtByDisplayName\"9\n" +
 	"\x16GetBuildHistoryRequest\x12\x1f\n" +
 	"\vconfig_name\x18\x01 \x01(\tR\n" +
 	"configName\"_\n" +
@@ -6090,13 +6140,14 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\fnew_password\x18\x02 \x01(\tR\vnewPassword\"L\n" +
 	"\x16ChangePasswordResponse\x12\x18\n" +
 	"\asuccess\x18\x01 \x01(\bR\asuccess\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"w\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x9a\x01\n" +
 	"\aIamUser\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x05R\x02id\x12\x1a\n" +
 	"\busername\x18\x02 \x01(\tR\busername\x12\x1d\n" +
 	"\n" +
 	"created_by\x18\x03 \x01(\tR\tcreatedBy\x12!\n" +
-	"\fhas_password\x18\x04 \x01(\bR\vhasPassword\"\x11\n" +
+	"\fhas_password\x18\x04 \x01(\bR\vhasPassword\x12!\n" +
+	"\fdisplay_name\x18\x05 \x01(\tR\vdisplayName\"\x11\n" +
 	"\x0fGetUsersRequest\"J\n" +
 	"\x10GetUsersResponse\x126\n" +
 	"\x05users\x18\x01 \x03(\v2 .StencilBox.clientapi.v1.IamUserR\x05users\")\n" +

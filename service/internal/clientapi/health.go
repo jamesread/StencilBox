@@ -14,6 +14,7 @@ import (
 	armhealth "github.com/jamesread/armature-health/v2"
 	"github.com/jamesread/armature-health/v2/errorlog"
 	"github.com/jamesread/armature-health/v2/store"
+	armlayer "github.com/jamesread/armature-iam/layer"
 )
 
 // healthCheckInterval is how often health checks run in the background.
@@ -35,6 +36,34 @@ func (c *ClientApi) StartHealthChecks(ctx context.Context, errorLog *errorlog.Er
 	}
 	c.health = sbhealth.NewService(deps)
 	go c.health.RunPeriodically(ctx, time.Minute, healthCheckInterval)
+}
+
+// openHealthIssueCount is the number of unacknowledged error and warning issues, for the
+// navigation badge. It is 0 without system.health, when health checks are not running, or
+// when the issues cannot be read.
+func (c *ClientApi) openHealthIssueCount(ctx context.Context, au *armlayer.AuthenticatedUser) int32 {
+	if c.health == nil || !au.HasPermission(iam.PermissionSystemHealth) {
+		return 0
+	}
+	issues, err := c.health.ListIssues(ctx, false, false)
+	if err != nil {
+		return 0
+	}
+	return countNotableIssues(issues)
+}
+
+func countNotableIssues(issues []armhealth.IssueView) int32 {
+	var n int32
+	for i := range issues {
+		if isNotableSeverity(issues[i].Severity) {
+			n++
+		}
+	}
+	return n
+}
+
+func isNotableSeverity(severity string) bool {
+	return severity == string(armhealth.SeverityError) || severity == string(armhealth.SeverityWarning)
 }
 
 var errHealthNotRunning = connect.NewError(connect.CodeUnavailable, errors.New("health checks are not running"))

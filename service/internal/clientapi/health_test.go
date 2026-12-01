@@ -48,6 +48,16 @@ func TestHealthIssues(t *testing.T) {
 	require.Contains(t, byCheck, "buildconfigs.errors")
 	assert.Equal(t, "/build-config/broken", byCheck["buildconfigs.errors"].GetLink())
 
+	notable := int32(0)
+	for _, i := range res.Msg.GetIssues() {
+		if i.GetSeverity() == "error" || i.GetSeverity() == "warning" {
+			notable++
+		}
+	}
+	status, err := c.GetStatus(ctx, connect.NewRequest(&pb.GetStatusRequest{}))
+	require.NoError(t, err)
+	assert.Equal(t, notable, status.Msg.GetOpenHealthIssues())
+
 	id := byCheck["buildconfigs.errors"].GetId()
 	_, err = c.AcknowledgeHealthIssue(ctx, connect.NewRequest(&pb.AcknowledgeHealthIssueRequest{Id: id, Acknowledged: true}))
 	require.NoError(t, err)
@@ -58,6 +68,18 @@ func TestHealthIssues(t *testing.T) {
 		assert.NotEqual(t, id, i.GetId(), "acknowledged issues are hidden by default")
 	}
 
+	status, err = c.GetStatus(ctx, connect.NewRequest(&pb.GetStatusRequest{}))
+	require.NoError(t, err)
+	assert.Equal(t, notable-1, status.Msg.GetOpenHealthIssues(), "acknowledged issues leave the badge")
+
 	_, err = c.AcknowledgeHealthIssue(ctx, connect.NewRequest(&pb.AcknowledgeHealthIssueRequest{Id: 99999, Acknowledged: true}))
 	assert.Equal(t, connect.CodeNotFound, connect.CodeOf(err))
+
+	_, err = c.CreateUser(ctx, connect.NewRequest(&pb.CreateUserRequest{Username: "viewer", Password: "viewer-password"}))
+	require.NoError(t, err)
+	viewer := newClient()
+	require.True(t, login(t, viewer, "viewer", "viewer-password"))
+	status, err = viewer.GetStatus(ctx, connect.NewRequest(&pb.GetStatusRequest{}))
+	require.NoError(t, err)
+	assert.Zero(t, status.Msg.GetOpenHealthIssues(), "hidden without system.health")
 }

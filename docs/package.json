@@ -7,5 +7,10 @@
   },
   "devDependencies": {
     "@asciidoctor/tabs": "^1.0.0-beta.6"
+  },
+  "overrides": {
+    "@cerbos/antora-llm-generator": {
+      "minimatch": "^11.0.10"
+    }
   }
 }
