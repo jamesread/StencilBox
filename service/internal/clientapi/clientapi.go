@@ -72,6 +72,7 @@ func NewServer(authLayer *iam.AuthLayer, db *sql.DB) *ClientApi {
 	api.iamDB = db
 	api.refreshDefaultAdminPassword(context.Background())
 	api.buildConfigs = buildconfigs.ReadConfigFiles()
+	api.templates = readTemplates()
 	api.BaseOutputDir, _ = filepath.Abs(findOutputDir())
 	api.historyPath = buildHistoryPath(api.BaseOutputDir)
 	api.buildHistory = loadBuildHistory(api.historyPath)

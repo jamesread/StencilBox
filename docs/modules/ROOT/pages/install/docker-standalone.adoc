@@ -7,7 +7,14 @@ docker pull ghcr.io/jamesread/stencilbox:latest
 docker create \
   --name StencilBox \
   -v stencilbox-config:/config \
-  -p 4337:4337 \
+  -p 4337:8080 \
   --restart unless-stopped \
   ghcr.io/jamesread/stencilbox:latest
+----
+
+Start the container, then open `http://localhost:4337` in your web browser:
+
+[source,bash]
+----
+docker start StencilBox
 ----
