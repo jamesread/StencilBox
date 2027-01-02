@@ -60,6 +60,10 @@ func NewHandler(apiHandler http.Handler) http.Handler {
 	return server.NewStreamableHTTPServer(s,
 		server.WithEndpointPath(Path),
 		server.WithStateLess(true),
+		// Stateless: there is no session to send server-initiated messages to, so the optional
+		// GET listening stream would only sit open, and hold up graceful shutdown. Refuse it
+		// with 405, as the Streamable HTTP transport allows.
+		server.WithDisableStreaming(true),
 		server.WithDisableLocalhostProtection(true),
 		server.WithHTTPContextFunc(func(ctx context.Context, r *http.Request) context.Context {
 			ctx = context.WithValue(ctx, remoteAddrKey{}, r.RemoteAddr)

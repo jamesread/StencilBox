@@ -189,3 +189,15 @@ func TestMCPLocalhostWithoutDatabase(t *testing.T) {
 	_, err = remote.Initialize(ctx, mcp.InitializeRequest{})
 	assert.Error(t, err)
 }
+
+// The server is stateless, so it refuses the GET listening stream: an open one would only
+// hold up graceful shutdown.
+func TestMCPRefusesListeningStream(t *testing.T) {
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, Path, http.NoBody)
+	req.Header.Set("Accept", "text/event-stream")
+	rec := httptest.NewRecorder()
+
+	NewHandler(http.NotFoundHandler()).ServeHTTP(rec, req)
+
+	assert.Equal(t, http.StatusMethodNotAllowed, rec.Code)
+}
