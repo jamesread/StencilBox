@@ -179,7 +179,11 @@ func (r *buildRun) loadDatafiles() bool {
 		r.TemplateData[name] = dat
 	}
 
-	log.Infof("Datafiles loaded: %+v", r.TemplateData)
+	log.WithFields(log.Fields{
+		"buildConfig": r.BuildConfig.Name,
+		"datafiles":   summarizeTemplateData(r.TemplateData),
+	}).Info("Datafiles loaded")
+	log.Debugf("Datafiles loaded: %+v", r.TemplateData)
 
 	return r.running()
 }
@@ -249,7 +253,11 @@ func addTemplateGlobals(data map[string]any, cfg *buildconfigs.BuildConfig, hook
 func (r *buildRun) renderTemplate() bool {
 	r.addTemplateGlobals()
 
-	log.Infof("Template data: %+v", r.TemplateData)
+	log.WithFields(log.Fields{
+		"buildConfig":  r.BuildConfig.Name,
+		"templateData": summarizeTemplateData(r.TemplateData),
+	}).Info("Rendering template")
+	log.Debugf("Template data: %+v", r.TemplateData)
 
 	if err := r.tmpl.Execute(r.outfile, r.TemplateData); err != nil {
 		return r.fail("Error executing template: " + err.Error())

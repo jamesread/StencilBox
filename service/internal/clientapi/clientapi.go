@@ -436,7 +436,7 @@ func (c *ClientApi) GetTemplate(ctx context.Context, req *connect.Request[pb.Get
 
 	template, found := c.templates[req.Msg.TemplateName]
 
-	log.Infof("Getting template: %+v %+v", c.templates, req.Msg.TemplateName)
+	log.Debugf("Getting template %s (found: %v)", req.Msg.TemplateName, found)
 
 	if found {
 		response.Template = &pb.Template{
