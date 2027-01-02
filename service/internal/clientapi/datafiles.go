@@ -106,17 +106,18 @@ func (c *ClientApi) writableDataFilePath(buildConfigName, datafileName string) (
 	return absPath, nil
 }
 
-// checkExpectedSHA refuses a write when the file changed since the caller read it.
+// checkExpectedSHA refuses a write when the file (a data file or template file) changed since
+// the caller read it.
 func checkExpectedSHA(absPath, expected string) error {
 	if expected == "" {
 		return nil
 	}
 	current, err := os.ReadFile(absPath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to read data file: %w", err))
+		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to read file: %w", err))
 	}
 	if sha256Hex(current) != expected {
-		return connect.NewError(connect.CodeFailedPrecondition, errors.New("the data file has changed since it was read; get it again and reapply your change"))
+		return connect.NewError(connect.CodeFailedPrecondition, errors.New("the file has changed since it was read; get it again and reapply your change"))
 	}
 	return nil
 }

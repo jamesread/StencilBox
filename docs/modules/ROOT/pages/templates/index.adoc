@@ -21,6 +21,8 @@ Then set `template: my-template` in a build config. New templates are picked up 
 
 A custom template with the same name as a built-in template takes priority over it, so you can also copy a built-in template into the custom templates directory and adapt it.
 
+Custom templates can also be written over the API or MCP with `PutTemplateFile` / `stencilbox_put_template_file`; see xref:config/api.adoc#_manage_custom_templates[API and MCP].
+
 The custom templates directory can be changed with the `STENCILBOX_TEMPLATES_DIR` environment variable. When StencilBox is started with `-configdir`, `<configdir>/templates` is also searched.
 
 To share additional files such as stylesheets or scripts between sites, keep them in a Git repository and reference it from your build config. See xref:repos/index.adoc[Custom Repos] for more information.

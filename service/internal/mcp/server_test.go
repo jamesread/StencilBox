@@ -25,7 +25,8 @@ import (
 // fakeAPI answers the data file RPCs the tools under test use.
 type fakeAPI struct {
 	clientapiconnect.UnimplementedStencilBoxApiServiceHandler
-	content string
+	content  string
+	template string
 }
 
 func (f *fakeAPI) GetStatus(ctx context.Context, _ *connect.Request[pb.GetStatusRequest]) (*connect.Response[pb.GetStatusResponse], error) {
@@ -39,6 +40,15 @@ func (f *fakeAPI) GetDataFile(ctx context.Context, req *connect.Request[pb.GetDa
 func (f *fakeAPI) UpdateDataFile(ctx context.Context, req *connect.Request[pb.UpdateDataFileRequest]) (*connect.Response[pb.UpdateDataFileResponse], error) {
 	f.content = req.Msg.GetContent()
 	return connect.NewResponse(&pb.UpdateDataFileResponse{RebuildingBuildConfigs: []string{req.Msg.GetBuildConfigName()}}), nil
+}
+
+func (f *fakeAPI) GetTemplateFile(ctx context.Context, req *connect.Request[pb.GetTemplateFileRequest]) (*connect.Response[pb.GetTemplateFileResponse], error) {
+	return connect.NewResponse(&pb.GetTemplateFileResponse{Content: f.template, TemplateName: req.Msg.GetTemplateName(), FilePath: req.Msg.GetFilePath()}), nil
+}
+
+func (f *fakeAPI) PutTemplateFile(ctx context.Context, req *connect.Request[pb.PutTemplateFileRequest]) (*connect.Response[pb.PutTemplateFileResponse], error) {
+	f.template = req.Msg.GetContent()
+	return connect.NewResponse(&pb.PutTemplateFileResponse{TemplateName: req.Msg.GetTemplateName(), RebuildingBuildConfigs: []string{"homepage"}}), nil
 }
 
 func TestMCPToolsUseAPIAuth(t *testing.T) {
@@ -133,6 +143,13 @@ func TestMCPToolsUseAPIAuth(t *testing.T) {
 	assert.False(t, upd.IsError, text(upd))
 	assert.Equal(t, "links: [a]\n", api.content)
 
+	putTpl := call(full, "stencilbox_put_template_file", map[string]any{"template": "my-tpl", "file_path": "index.html", "content": "<html></html>"})
+	assert.False(t, putTpl.IsError, text(putTpl))
+	assert.Contains(t, text(putTpl), "homepage")
+	getTpl := call(full, "stencilbox_get_template_file", map[string]any{"template": "my-tpl", "file_path": "index.html"})
+	assert.False(t, getTpl.IsError, text(getTpl))
+	assert.Contains(t, text(getTpl), "<html></html>")
+
 	// The read-only key's scope applies to MCP exactly as to the API.
 	ro := connectWith(readKey)
 	_, err = ro.Initialize(ctx, mcp.InitializeRequest{})
@@ -141,6 +158,12 @@ func TestMCPToolsUseAPIAuth(t *testing.T) {
 	assert.True(t, denied.IsError)
 	assert.Contains(t, text(denied), "datafiles.edit")
 	assert.Equal(t, "links: [a]\n", api.content)
+	deniedTpl := call(ro, "stencilbox_put_template_file", map[string]any{"template": "my-tpl", "file_path": "index.html", "content": "x"})
+	assert.True(t, deniedTpl.IsError)
+	assert.Contains(t, text(deniedTpl), "buildconfigs.manage")
+	assert.Equal(t, "<html></html>", api.template)
+	roTpl := call(ro, "stencilbox_get_template_file", map[string]any{"template": "my-tpl", "file_path": "index.html"})
+	assert.False(t, roTpl.IsError, text(roTpl))
 }
 
 // Keep the in-process transport honest about the request path.

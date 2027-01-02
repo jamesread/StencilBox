@@ -250,6 +250,48 @@ message CreateDataFileResponse {
   repeated string rebuilding_build_configs = 3;
 }
 
+// GetTemplateFile reads one file of a template, built-in or custom. When a custom template
+// shadows a built-in one, the custom template's file is read, as builds would.
+message GetTemplateFileRequest {
+  string template_name = 1;
+  // Path relative to the template's directory, eg "index.html" or "metadata.yaml".
+  string file_path = 2;
+}
+
+message GetTemplateFileResponse {
+  string template_name = 1;
+  string file_path = 2;
+  string content = 3;
+  // SHA-256 of content (hex). Pass it to PutTemplateFile as expected_sha256 to avoid
+  // overwriting someone else's change.
+  string sha256 = 4;
+  // "custom" or "built-in".
+  string source = 5;
+}
+
+// PutTemplateFile creates or replaces a file of a custom template, in the custom templates
+// directory. The template's directory is created if needed. Every build config that uses the
+// template is rebuilt.
+message PutTemplateFileRequest {
+  // Lower case letters, digits and dashes, starting with a letter or digit, at most 63
+  // characters. A custom template with a built-in template's name takes priority over it.
+  string template_name = 1;
+  // Path relative to the template's directory, eg "index.html". No hidden files, no "..".
+  string file_path = 2;
+  string content = 3;
+  // Optional. When set, the write is refused unless the custom template's file still has this
+  // hash (the hash of empty content when the file does not exist yet).
+  string expected_sha256 = 4;
+}
+
+message PutTemplateFileResponse {
+  string template_name = 1;
+  string file_path = 2;
+  string sha256 = 3;
+  // Build configs that use this template, now being rebuilt in the background.
+  repeated string rebuilding_build_configs = 4;
+}
+
 message ClearBuildCacheRequest {
   string config_name = 1;
 }
@@ -671,6 +713,10 @@ service StencilBoxApiService {
   rpc CreateBuildConfig(CreateBuildConfigRequest) returns (CreateBuildConfigResponse);
 
   rpc CreateDataFile(CreateDataFileRequest) returns (CreateDataFileResponse);
+
+  rpc GetTemplateFile(GetTemplateFileRequest) returns (GetTemplateFileResponse);
+
+  rpc PutTemplateFile(PutTemplateFileRequest) returns (PutTemplateFileResponse);
 
   rpc ClearBuildCache(ClearBuildCacheRequest) returns (ClearBuildCacheResponse);
 

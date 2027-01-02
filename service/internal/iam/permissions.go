@@ -18,9 +18,11 @@ var procedurePermissions = map[string]string{
 	clientapiconnect.StencilBoxApiServiceGetDataFileProcedure:       PermissionBuildConfigsView,
 	clientapiconnect.StencilBoxApiServiceGetTemplatesProcedure:      PermissionBuildConfigsView,
 	clientapiconnect.StencilBoxApiServiceGetTemplateProcedure:       PermissionBuildConfigsView,
+	clientapiconnect.StencilBoxApiServiceGetTemplateFileProcedure:   PermissionBuildConfigsView,
 	clientapiconnect.StencilBoxApiServiceUpdateDataFileProcedure:    PermissionDataFilesEdit,
 	clientapiconnect.StencilBoxApiServiceCreateBuildConfigProcedure: PermissionBuildConfigsManage,
 	clientapiconnect.StencilBoxApiServiceCreateDataFileProcedure:    PermissionBuildConfigsManage,
+	clientapiconnect.StencilBoxApiServicePutTemplateFileProcedure:   PermissionBuildConfigsManage,
 	clientapiconnect.StencilBoxApiServiceGitPullProcedure:           PermissionBuildConfigsGitPull,
 
 	// Health checks on the System page.

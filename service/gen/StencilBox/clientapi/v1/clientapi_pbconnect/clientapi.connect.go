@@ -78,6 +78,12 @@ const (
 	// StencilBoxApiServiceCreateDataFileProcedure is the fully-qualified name of the
 	// StencilBoxApiService's CreateDataFile RPC.
 	StencilBoxApiServiceCreateDataFileProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/CreateDataFile"
+	// StencilBoxApiServiceGetTemplateFileProcedure is the fully-qualified name of the
+	// StencilBoxApiService's GetTemplateFile RPC.
+	StencilBoxApiServiceGetTemplateFileProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/GetTemplateFile"
+	// StencilBoxApiServicePutTemplateFileProcedure is the fully-qualified name of the
+	// StencilBoxApiService's PutTemplateFile RPC.
+	StencilBoxApiServicePutTemplateFileProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/PutTemplateFile"
 	// StencilBoxApiServiceClearBuildCacheProcedure is the fully-qualified name of the
 	// StencilBoxApiService's ClearBuildCache RPC.
 	StencilBoxApiServiceClearBuildCacheProcedure = "/StencilBox.clientapi.v1.StencilBoxApiService/ClearBuildCache"
@@ -197,6 +203,8 @@ type StencilBoxApiServiceClient interface {
 	UpdateDataFile(context.Context, *connect.Request[v1.UpdateDataFileRequest]) (*connect.Response[v1.UpdateDataFileResponse], error)
 	CreateBuildConfig(context.Context, *connect.Request[v1.CreateBuildConfigRequest]) (*connect.Response[v1.CreateBuildConfigResponse], error)
 	CreateDataFile(context.Context, *connect.Request[v1.CreateDataFileRequest]) (*connect.Response[v1.CreateDataFileResponse], error)
+	GetTemplateFile(context.Context, *connect.Request[v1.GetTemplateFileRequest]) (*connect.Response[v1.GetTemplateFileResponse], error)
+	PutTemplateFile(context.Context, *connect.Request[v1.PutTemplateFileRequest]) (*connect.Response[v1.PutTemplateFileResponse], error)
 	ClearBuildCache(context.Context, *connect.Request[v1.ClearBuildCacheRequest]) (*connect.Response[v1.ClearBuildCacheResponse], error)
 	LoginWithUsernameAndPassword(context.Context, *connect.Request[v1.LoginWithUsernameAndPasswordRequest]) (*connect.Response[v1.LoginWithUsernameAndPasswordResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
@@ -332,6 +340,18 @@ func NewStencilBoxApiServiceClient(httpClient connect.HTTPClient, baseURL string
 			httpClient,
 			baseURL+StencilBoxApiServiceCreateDataFileProcedure,
 			connect.WithSchema(stencilBoxApiServiceMethods.ByName("CreateDataFile")),
+			connect.WithClientOptions(opts...),
+		),
+		getTemplateFile: connect.NewClient[v1.GetTemplateFileRequest, v1.GetTemplateFileResponse](
+			httpClient,
+			baseURL+StencilBoxApiServiceGetTemplateFileProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("GetTemplateFile")),
+			connect.WithClientOptions(opts...),
+		),
+		putTemplateFile: connect.NewClient[v1.PutTemplateFileRequest, v1.PutTemplateFileResponse](
+			httpClient,
+			baseURL+StencilBoxApiServicePutTemplateFileProcedure,
+			connect.WithSchema(stencilBoxApiServiceMethods.ByName("PutTemplateFile")),
 			connect.WithClientOptions(opts...),
 		),
 		clearBuildCache: connect.NewClient[v1.ClearBuildCacheRequest, v1.ClearBuildCacheResponse](
@@ -552,6 +572,8 @@ type stencilBoxApiServiceClient struct {
 	updateDataFile               *connect.Client[v1.UpdateDataFileRequest, v1.UpdateDataFileResponse]
 	createBuildConfig            *connect.Client[v1.CreateBuildConfigRequest, v1.CreateBuildConfigResponse]
 	createDataFile               *connect.Client[v1.CreateDataFileRequest, v1.CreateDataFileResponse]
+	getTemplateFile              *connect.Client[v1.GetTemplateFileRequest, v1.GetTemplateFileResponse]
+	putTemplateFile              *connect.Client[v1.PutTemplateFileRequest, v1.PutTemplateFileResponse]
 	clearBuildCache              *connect.Client[v1.ClearBuildCacheRequest, v1.ClearBuildCacheResponse]
 	loginWithUsernameAndPassword *connect.Client[v1.LoginWithUsernameAndPasswordRequest, v1.LoginWithUsernameAndPasswordResponse]
 	logout                       *connect.Client[v1.LogoutRequest, v1.LogoutResponse]
@@ -660,6 +682,16 @@ func (c *stencilBoxApiServiceClient) CreateBuildConfig(ctx context.Context, req 
 // CreateDataFile calls StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile.
 func (c *stencilBoxApiServiceClient) CreateDataFile(ctx context.Context, req *connect.Request[v1.CreateDataFileRequest]) (*connect.Response[v1.CreateDataFileResponse], error) {
 	return c.createDataFile.CallUnary(ctx, req)
+}
+
+// GetTemplateFile calls StencilBox.clientapi.v1.StencilBoxApiService.GetTemplateFile.
+func (c *stencilBoxApiServiceClient) GetTemplateFile(ctx context.Context, req *connect.Request[v1.GetTemplateFileRequest]) (*connect.Response[v1.GetTemplateFileResponse], error) {
+	return c.getTemplateFile.CallUnary(ctx, req)
+}
+
+// PutTemplateFile calls StencilBox.clientapi.v1.StencilBoxApiService.PutTemplateFile.
+func (c *stencilBoxApiServiceClient) PutTemplateFile(ctx context.Context, req *connect.Request[v1.PutTemplateFileRequest]) (*connect.Response[v1.PutTemplateFileResponse], error) {
+	return c.putTemplateFile.CallUnary(ctx, req)
 }
 
 // ClearBuildCache calls StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache.
@@ -846,6 +878,8 @@ type StencilBoxApiServiceHandler interface {
 	UpdateDataFile(context.Context, *connect.Request[v1.UpdateDataFileRequest]) (*connect.Response[v1.UpdateDataFileResponse], error)
 	CreateBuildConfig(context.Context, *connect.Request[v1.CreateBuildConfigRequest]) (*connect.Response[v1.CreateBuildConfigResponse], error)
 	CreateDataFile(context.Context, *connect.Request[v1.CreateDataFileRequest]) (*connect.Response[v1.CreateDataFileResponse], error)
+	GetTemplateFile(context.Context, *connect.Request[v1.GetTemplateFileRequest]) (*connect.Response[v1.GetTemplateFileResponse], error)
+	PutTemplateFile(context.Context, *connect.Request[v1.PutTemplateFileRequest]) (*connect.Response[v1.PutTemplateFileResponse], error)
 	ClearBuildCache(context.Context, *connect.Request[v1.ClearBuildCacheRequest]) (*connect.Response[v1.ClearBuildCacheResponse], error)
 	LoginWithUsernameAndPassword(context.Context, *connect.Request[v1.LoginWithUsernameAndPasswordRequest]) (*connect.Response[v1.LoginWithUsernameAndPasswordResponse], error)
 	Logout(context.Context, *connect.Request[v1.LogoutRequest]) (*connect.Response[v1.LogoutResponse], error)
@@ -976,6 +1010,18 @@ func NewStencilBoxApiServiceHandler(svc StencilBoxApiServiceHandler, opts ...con
 		StencilBoxApiServiceCreateDataFileProcedure,
 		svc.CreateDataFile,
 		connect.WithSchema(stencilBoxApiServiceMethods.ByName("CreateDataFile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stencilBoxApiServiceGetTemplateFileHandler := connect.NewUnaryHandler(
+		StencilBoxApiServiceGetTemplateFileProcedure,
+		svc.GetTemplateFile,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("GetTemplateFile")),
+		connect.WithHandlerOptions(opts...),
+	)
+	stencilBoxApiServicePutTemplateFileHandler := connect.NewUnaryHandler(
+		StencilBoxApiServicePutTemplateFileProcedure,
+		svc.PutTemplateFile,
+		connect.WithSchema(stencilBoxApiServiceMethods.ByName("PutTemplateFile")),
 		connect.WithHandlerOptions(opts...),
 	)
 	stencilBoxApiServiceClearBuildCacheHandler := connect.NewUnaryHandler(
@@ -1208,6 +1254,10 @@ func NewStencilBoxApiServiceHandler(svc StencilBoxApiServiceHandler, opts ...con
 			stencilBoxApiServiceCreateBuildConfigHandler.ServeHTTP(w, r)
 		case StencilBoxApiServiceCreateDataFileProcedure:
 			stencilBoxApiServiceCreateDataFileHandler.ServeHTTP(w, r)
+		case StencilBoxApiServiceGetTemplateFileProcedure:
+			stencilBoxApiServiceGetTemplateFileHandler.ServeHTTP(w, r)
+		case StencilBoxApiServicePutTemplateFileProcedure:
+			stencilBoxApiServicePutTemplateFileHandler.ServeHTTP(w, r)
 		case StencilBoxApiServiceClearBuildCacheProcedure:
 			stencilBoxApiServiceClearBuildCacheHandler.ServeHTTP(w, r)
 		case StencilBoxApiServiceLoginWithUsernameAndPasswordProcedure:
@@ -1341,6 +1391,14 @@ func (UnimplementedStencilBoxApiServiceHandler) CreateBuildConfig(context.Contex
 
 func (UnimplementedStencilBoxApiServiceHandler) CreateDataFile(context.Context, *connect.Request[v1.CreateDataFileRequest]) (*connect.Response[v1.CreateDataFileResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) GetTemplateFile(context.Context, *connect.Request[v1.GetTemplateFileRequest]) (*connect.Response[v1.GetTemplateFileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.GetTemplateFile is not implemented"))
+}
+
+func (UnimplementedStencilBoxApiServiceHandler) PutTemplateFile(context.Context, *connect.Request[v1.PutTemplateFileRequest]) (*connect.Response[v1.PutTemplateFileResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("StencilBox.clientapi.v1.StencilBoxApiService.PutTemplateFile is not implemented"))
 }
 
 func (UnimplementedStencilBoxApiServiceHandler) ClearBuildCache(context.Context, *connect.Request[v1.ClearBuildCacheRequest]) (*connect.Response[v1.ClearBuildCacheResponse], error) {

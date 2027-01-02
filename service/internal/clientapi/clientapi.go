@@ -51,7 +51,7 @@ type ClientApi struct {
 	builds sync.WaitGroup // builds in progress, waited for on shutdown
 
 	historyMu   sync.RWMutex // protects buildHistory
-	dataFilesMu sync.Mutex   // serialises UpdateDataFile, so expected_sha256 checks are reliable
+	dataFilesMu sync.Mutex   // serialises data file and template writes, so expected_sha256 checks are reliable
 	shutdownMu  sync.Mutex   // protects shuttingDown and builds.Add
 
 	defaultAdminPassword atomic.Bool // the admin account still has the default password
@@ -353,10 +353,12 @@ func (c *ClientApi) GetTemplates(ctx context.Context, req *connect.Request[pb.Ge
 
 	for _, template := range c.templates {
 		response.Templates = append(response.Templates, &pb.Template{
-			Name:         template.Name,
-			Source:       template.Source,
-			Status:       template.Status,
-			BuildConfigs: c.getBuildConfigsForTemplate(ctx, template.Name),
+			Name:             template.Name,
+			Source:           template.Source,
+			Status:           template.Status,
+			DocumentationUrl: template.DocumentationURL,
+			Description:      template.Description,
+			BuildConfigs:     c.getBuildConfigsForTemplate(ctx, template.Name),
 		})
 	}
 
