@@ -1,0 +1,233 @@
+# Example data for the environment-map template. Everything here is made up.
+#
+# Top level: title, subtitle, snapshot, pageTitle, figures, domains, defaultDomain,
+# origins, defaultOrigin, links and sites. Each node under sites needs `type` and `name`.
+# Types, outermost first: site > prov > host > env > vm > ns > item. `type: group` draws
+# no box and only lays out its children. See the template's documentation page for every
+# field.
+
+pageTitle: Example Corp environment map
+title: Example Corp runs on two servers and a cloud VM
+subtitle: A hypervisor in the office carries the VMs and the Kubernetes cluster; the shop front end runs in the cloud.
+snapshot: Example data
+
+figures:
+  - value: 3
+    label: hosts
+  - value: 4 / 5
+    label: VMs running
+  - value: 15
+    label: workloads
+
+domains:
+  - name: Shop
+    tagline: Everything customers see.
+  - name: Internal tools
+    tagline: What staff use every day.
+  - name: Infrastructure
+    tagline: Network, storage, monitoring and backups.
+
+defaultDomain: Infrastructure
+
+# Platform items can name an origin, shown in its colour with a legend. Colours: blue,
+# orange, green, pink, purple, red.
+origins:
+  - id: core
+    label: Cluster core
+    color: blue
+    about: Installed with the cluster
+  - id: addons
+    label: Cluster add-ons
+    color: orange
+    about: The add-ons bundle, applied by GitOps
+
+defaultOrigin: Application repo, applied by GitOps
+
+links:
+  - from: edge-proxy
+    to: storefront
+    label: HTTPS
+  - from: orders-api@shop
+    to: orders-db
+    label: SQL
+
+sites:
+  - type: site
+    name: Head office
+    sub: office.example.com
+    children:
+      - type: group
+        layout: row
+        children:
+          - type: host
+            name: gw-01
+            sub: Router
+            kind: Physical host
+            info:
+              Address: 192.0.2.1
+              Role: Gateway, DNS and DHCP
+            children:
+              - type: env
+                name: System services
+                column: true
+                children:
+                  - type: item
+                    name: dns
+                    style: service
+                  - type: item
+                    name: dhcp
+                    style: service
+                  - type: item
+                    name: edge-proxy
+                    style: service
+                    domain: Shop
+
+          - type: host
+            name: hv-01
+            sub: Hypervisor
+            kind: Physical host
+            info:
+              Address: 192.0.2.10
+              CPU: 16 cores
+              Memory: 128 GiB
+            children:
+              - type: env
+                name: Containers
+                kind: Container runtime
+                children:
+                  - type: ns
+                    name: Monitoring
+                    children:
+                      - type: item
+                        name: metrics
+                      - type: item
+                        name: dashboards
+                  - type: ns
+                    name: Tools
+                    children:
+                      - type: item
+                        name: wiki
+                        domain: Internal tools
+                      - type: item
+                        name: chat
+                        domain: Internal tools
+
+              - type: env
+                name: Virtual machines
+                kind: Hypervisor
+                children:
+                  - type: group
+                    layout: grid
+                    children:
+                      - type: vm
+                        name: files
+                        sub: 2 vCPU · 4 GiB
+                        kind: VM
+                        info:
+                          Address: 192.0.2.20
+                        children:
+                          - type: item
+                            name: file-share
+                            style: service
+                      - type: vm
+                        name: backup
+                        sub: 2 vCPU · 4 GiB
+                        kind: VM
+                        children:
+                          - type: item
+                            name: backup-agent
+                            style: service
+                      - type: vm
+                        name: build
+                        sub: 4 vCPU · 8 GiB
+                        kind: VM
+                        off: true
+                        info:
+                          Note: Started for releases only
+                        children:
+                          - type: item
+                            name: ci-runner
+                            style: service
+                            domain: Internal tools
+
+                  - type: env
+                    name: Kubernetes cluster
+                    groupAs: Kubernetes
+                    children:
+                      - type: vm
+                        name: control-01
+                        sub: Control plane · 2 vCPU · 4 GiB
+                        kind: VM
+                        class: node
+                        children:
+                          - type: ns
+                            name: kube-system
+                            platform: true
+                            children:
+                              - type: item
+                                name: apiserver
+                                style: pod
+                                origin: core
+                                platform: true
+                              - type: item
+                                name: scheduler
+                                style: pod
+                                origin: core
+                                platform: true
+                              - type: item
+                                name: ingress
+                                style: pod
+                                origin: addons
+                                platform: true
+                      - type: vm
+                        name: worker-01
+                        sub: Worker · 4 vCPU · 16 GiB
+                        kind: VM
+                        class: node
+                        children:
+                          - type: ns
+                            name: shop
+                            children:
+                              - type: item
+                                name: orders-api
+                                style: pod
+                                namespace: shop
+                                domain: Shop
+                              - type: item
+                                name: orders-db
+                                style: pod
+                                namespace: shop
+                                domain: Shop
+                          - type: ns
+                            name: tools
+                            children:
+                              - type: item
+                                name: tickets
+                                style: pod
+                                namespace: tools
+                                domain: Internal tools
+
+  - type: site
+    name: Cloud
+    children:
+      - type: prov
+        name: Cloud provider
+        sub: One region
+        children:
+          - type: host
+            name: web-01
+            sub: Cloud VM
+            kind: Cloud server
+            info:
+              Address: 198.51.100.7
+            children:
+              - type: env
+                name: Containers
+                kind: Container runtime
+                children:
+                  - type: item
+                    name: storefront
+                    domain: Shop
+                  - type: item
+                    name: cache
+                    domain: Shop

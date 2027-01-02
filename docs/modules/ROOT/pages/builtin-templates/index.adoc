@@ -4,3 +4,4 @@
 ** xref:builtin-templates/iframe-sidebar.adoc[IFrame Sidebar]
 ** xref:builtin-templates/status-page.adoc[Status Page]
 ** xref:builtin-templates/status-dashboard.adoc[Status Dashboard]
+** xref:builtin-templates/environment-map.adoc[Environment Map]

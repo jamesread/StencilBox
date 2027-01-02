@@ -1,0 +1,286 @@
+{{- /*
+  Environment map: sites, hosts, the runtimes and hypervisors on them, VMs, clusters and
+  every container, nested inside each other, with a second view grouped by domain.
+  Reads one data file, named "map" in the build config. The data file format is described
+  in the StencilBox docs (builtin-templates/environment-map) and the example data file.
+
+  Values from the data file are passed through html; the page script only reads text and
+  the (already escaped) info templates back out of the DOM.
+*/ -}}
+{{- define "info" -}}
+{{- with .info }}<template class="i">{{ range $k, $v := . }}<dt>{{ $k | html }}</dt><dd>{{ $v | html }}</dd>{{ end }}</template>{{ end -}}
+{{- end -}}
+{{- define "node" -}}
+{{- if eq (printf "%v" .type) "item" -}}
+<span class="c{{ with .style }} s-{{ . | html }}{{ end }}{{ with .origin }} o-{{ . | html }}{{ end }}{{ if .platform }} plat{{ end }}{{ if .off }} off{{ end }}" tabindex="0" data-n="{{ .name | html }}" data-kind="{{ with .kind }}{{ . | html }}{{ else }}{{ if eq (printf "%v" .style) "pod" }}Kubernetes pod{{ else if eq (printf "%v" .style) "service" }}Service{{ else }}Container{{ end }}{{ end }}"{{ with .domain }} data-domain="{{ . | html }}"{{ end }}{{ with .namespace }} data-ns="{{ . | html }}"{{ end }}{{ with .origin }} data-origin="{{ . | html }}"{{ end }}>{{ .name | html }}{{ template "info" . }}</span>
+{{- else if eq (printf "%v" .type) "group" -}}
+<div class="k{{ with .layout }} {{ . | html }}{{ end }}">{{ range .children }}{{ template "node" . }}{{ end }}</div>
+{{- else -}}
+<div class="b {{ .type | html }}{{ with .class }} {{ . | html }}{{ end }}{{ if .column }} col{{ end }}{{ if .off }} off{{ end }}{{ if .platform }} plat{{ end }}" data-n="{{ .name | html }}"{{ with .sub }} data-sub="{{ . | html }}"{{ end }}{{ with .kind }} data-kind="{{ . | html }}"{{ end }}{{ with .namespace }} data-ns="{{ . | html }}"{{ end }}{{ with .groupAs }} data-group="{{ . | html }}"{{ end }}><h3 tabindex="0">{{ .name | html }}{{ with .sub }}<em>{{ . | html }}</em>{{ end }}</h3>{{ template "info" . }}<div class="k{{ with .layout }} {{ . | html }}{{ end }}">{{ range .children }}{{ template "node" . }}{{ end }}</div></div>
+{{- end -}}
+{{- end -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ with .map.pageTitle }}{{ . | html }}{{ else }}Environment map{{ end }}</title>
+<style>
+
+:root{color-scheme:dark;--bg:#0b1433;--ink:#eef1ff;--mute:#9aa6d6;--host:#3b4fd8;--env:#4fc1c6;--ctr:#f7e463;--off:#e8452c;--panel:#111c44;--line:#2a3872}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{padding:14px max(16px,2vw) 10px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;border-bottom:1px solid var(--line)}
+h1{font:800 clamp(24px,3.2vw,38px)/1.05 system-ui,sans-serif;margin:0;flex:1 1 420px}
+h1 small{display:block;font:500 15px/1.4 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+.figs{display:flex;gap:22px;flex-wrap:wrap}
+.figs div{font:800 26px/1 system-ui,sans-serif}
+.figs span{display:block;font:500 13px/1.3 system-ui,sans-serif;color:var(--mute);margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(16px,2vw);border-bottom:1px solid var(--line)}
+.bar input[type=search]{font:16px system-ui,sans-serif;background:#0f1a40;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:min(280px,100%)}
+.bar button,.bar label{font:500 14px system-ui,sans-serif;background:#16245a;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.bar button:hover,.bar label:hover{border-color:var(--env)}
+:focus-visible{outline:2px solid var(--ctr);outline-offset:2px}
+#hits{color:var(--mute);font-size:13px;min-width:70px}
+main{flex:1;display:flex;min-height:0;position:relative}
+#view{flex:1;overflow:hidden;position:relative;cursor:grab;touch-action:none;background-image:radial-gradient(#1b2757 1px,transparent 1px);background-size:24px 24px}
+#view.drag{cursor:grabbing}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;padding:40px;width:max-content}
+#hostv{display:flex;flex-direction:column;gap:36px;align-items:flex-start}
+#domv{display:grid;grid-template-columns:repeat(4,360px);gap:22px;align-items:start}
+body.dom #hostv,body:not(.dom) #domv,body.dom #links{display:none}
+.site{border:2px dashed rgba(238,241,255,.28);padding:18px;border-radius:16px}
+.b.site>h3{font-size:40px;margin-bottom:16px}
+.prov{border:1.5px dashed #8b97d6;background:rgba(255,255,255,.03)}
+.b.prov>h3{font-size:18px}
+.dom-card{background:#121d48;border:2px solid var(--env);padding:14px}
+.b.dom-card>h3{font-size:22px;color:#fff}
+.dom-card>p{margin:-4px 0 10px;color:var(--mute);font-size:13.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--env);color:#06282a}
+#links{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#links path{fill:none;stroke:var(--ctr);stroke-width:2;stroke-dasharray:6 5;opacity:.85}
+#links text{fill:var(--ctr);font:600 13px system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.b{border-radius:12px;padding:10px;position:relative;cursor:pointer}
+.b>h3{margin:0 0 8px;font:800 17px/1.15 system-ui,sans-serif;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.b>h3 em{font:500 12.5px system-ui,sans-serif;color:var(--mute);font-style:normal}
+.k{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+.col>.k{flex-direction:column;align-items:stretch}
+.host{background:#121d48;border:2px solid var(--host);padding:14px}
+.host>h3{font-size:24px}
+.host>h3::before{content:"";width:12px;height:12px;border-radius:3px;background:var(--host);align-self:center}
+.env{border:1.5px solid var(--env);background:rgba(79,193,198,.06)}
+.env>h3{color:var(--env);font-size:15px}
+.vm{background:#1a2862;border:1.5px solid #5d6fe8;width:230px}
+.vm>h3{font-size:15px}
+.node{width:330px;align-self:flex-start}
+.workers{width:760px}
+.workers>.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.k.row{gap:20px;align-items:flex-start}
+.k.column{flex-direction:column;align-items:stretch;gap:20px}
+.k.grid{display:grid;grid-template-columns:repeat(3,200px);gap:10px;align-content:start}
+.k.grid .vm{width:auto}
+.b.env>.k:has(>.k.grid){flex-wrap:nowrap}
+.ns{background:rgba(255,255,255,.04);border:1px solid var(--line);padding:6px 8px;border-radius:8px}
+.ns>h3{font:600 12.5px system-ui,sans-serif;color:var(--mute);margin:0 0 5px}
+.ns>.k{gap:5px}
+.c{background:var(--ctr);color:#1c1a06;border-radius:6px;padding:3px 8px;font:600 13px/1.3 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.pal-blue{background:#7fa6ff;color:#0a1a40}
+.pal-orange{background:#ff9f43;color:#2a1400}
+.pal-green{background:#7ee081;color:#0a2a0c}
+.pal-pink{background:#ff8fc8;color:#3a0a24}
+.pal-purple{background:#b99cff;color:#1e0b45}
+.pal-red{background:#ff7b6b;color:#3a0a05}
+.pal-work{background:var(--ctr);color:#1c1a06}
+.key{display:inline-flex;gap:10px;align-items:center;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+body.noplat .key{display:none}
+.c.s-service{background:#4fc1c6;color:#06282a}
+.off{opacity:.55;border-style:dashed!important;border-color:var(--off)!important}
+.off>h3::after{content:"off";font:600 11.5px system-ui,sans-serif;color:#fff;background:var(--off);border-radius:4px;padding:1px 6px}
+.c.off::after{content:none}
+.sel{outline:3px solid #fff!important;outline-offset:2px}
+body.q .c:not(.hit){opacity:.25}
+body.q .b:not(.hit):not(.hitp)>h3{opacity:.35}
+body.q .c.hit{outline:2px solid #fff}
+body.noplat .plat{display:none}
+body.nooff .off{display:none}
+body.nolinks #links{display:none}
+aside{width:320px;max-width:85vw;background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto;position:absolute;right:0;top:0;bottom:0;transform:translateX(100%);transition:transform .2s}
+aside.open{transform:none}
+aside h2{font:800 24px/1.1 system-ui,sans-serif;margin:4px 0 6px;overflow-wrap:anywhere}
+aside .crumb{color:var(--mute);font-size:13px}
+aside .kind{display:inline-block;font:600 12.5px system-ui,sans-serif;border-radius:4px;padding:1px 7px;margin-bottom:8px}
+aside dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+aside dt{color:var(--mute)}aside dd{margin:0;overflow-wrap:anywhere}
+aside ul{padding-left:18px;margin:6px 0}
+aside #x{float:right;background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;width:40px;height:40px;font-size:20px;cursor:pointer}
+.note{position:absolute;left:12px;bottom:10px;color:var(--mute);font-size:13px;pointer-events:none;background:rgba(11,20,51,.8);padding:4px 8px;border-radius:6px}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(max-width:600px){.figs div{font-size:20px}header{padding-top:10px}}
+template{display:none}
+
+</style>
+{{ .hooks.head }}
+</head>
+<body class="noplat">
+{{ .hooks.body }}
+<header>
+<h1>{{ .map.title | html }}{{ with .map.subtitle }}<small>{{ . | html }} Drag to pan, scroll to zoom, click any box for details.</small>{{ end }}</h1>
+<div class="figs">{{ range .map.figures }}<div>{{ .value | html }}<span>{{ .label | html }}</span></div>{{ end }}</div>
+</header>
+<div class="bar">
+<span class="seg" role="group" aria-label="View"><button type="button" id="vh" aria-pressed="true">By host</button><button type="button" id="vd" aria-pressed="false">By domain</button></span>
+<input type="search" id="q" placeholder="Find a service, VM or host" aria-label="Search">
+<span id="hits"></span>
+<button id="fit" type="button">Fit all</button>
+<button id="zin" type="button" aria-label="Zoom in">+</button>
+<button id="zout" type="button" aria-label="Zoom out">−</button>
+<label><input type="checkbox" id="plat"> Platform</label>
+{{ with .map.origins }}<span class="key">{{ range . }}<span><i class="pal-{{ .color | html }}"></i>{{ .label | html }}</span>{{ end }}<span><i class="pal-work"></i>Workloads</span></span>{{ end }}
+<label><input type="checkbox" id="offs" checked> Powered off</label>
+<label><input type="checkbox" id="lnk" checked> Traffic links</label>
+</div>
+<main>
+<div id="view"><div id="world"><svg id="links"></svg><div id="hostv">{{ range .map.sites }}{{ template "node" . }}{{ end }}</div><div id="domv"></div></div>
+<div class="note">{{ with .map.snapshot }}{{ . | html }} · {{ end }}built {{ .buildDateFormatted | html }}{{ with .webuiUrl }} · <a href="{{ . | safeURL | html }}" style="color:inherit;pointer-events:auto">edit in StencilBox</a>{{ end }}</div></div>
+<aside id="info" aria-live="polite"><button id="x" type="button" aria-label="Close">×</button><div id="det"></div></aside>
+</main>
+<template id="origindata" data-default="{{ .map.defaultOrigin | html }}">{{ range .map.origins }}<i data-id="{{ .id | html }}" data-color="{{ .color | html }}" data-about="{{ .about | html }}"></i>{{ end }}</template>
+<template id="domaindata" data-default="{{ .map.defaultDomain | default "Infrastructure" | html }}">{{ range .map.domains }}<i data-name="{{ .name | html }}" data-tagline="{{ .tagline | html }}"></i>{{ end }}</template>
+<template id="linkdata">{{ range .map.links }}<i data-from="{{ .from | html }}" data-to="{{ .to | html }}" data-label="{{ .label | html }}"></i>{{ end }}</template>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W=$('world'),V=$('view'),L=$('links'),HV=$('hostv'),DV=$('domv');
+const PALETTE=['blue','orange','green','pink','purple','red'];
+const OD=$('origindata'),ORIGIN={},DEFORIGIN=OD.dataset.default||'';
+for(const i of OD.content.children){ORIGIN[i.dataset.id]=i.dataset.about||'';if(PALETTE.includes(i.dataset.color))HV.querySelectorAll('.c[data-origin]').forEach(c=>{if(c.dataset.origin===i.dataset.id)c.classList.add('pal-'+i.dataset.color)})}
+const DEFDOM=$('domaindata').dataset.default||'Infrastructure';
+
+// Model: one record per box or item, read back from the rendered DOM.
+const all=[];
+const visit=(el,parent)=>{
+ if(el.dataset.n!==undefined){
+  const r={el,n:el.dataset.n,s:el.dataset.sub||'',kind:el.dataset.kind||'',ns:el.dataset.ns||'',domain:el.dataset.domain||'',origin:el.dataset.origin||'',
+   leaf:el.classList.contains('c'),off:el.classList.contains('off')||!!parent?.off,plat:el.classList.contains('plat'),parent,kids:[],id:all.length};
+  r.path=parent?[...parent.path,parent.n]:[];
+  el.dataset.id=r.id;all.push(r);parent?.kids.push(r);parent=r}
+ for(const c of el.children)if(c.tagName!=='TEMPLATE')visit(c,parent)};
+for(const c of HV.children)visit(c,null);
+const infoHTML=r=>r.el.querySelector(':scope>template.i')?.innerHTML||'';
+const leaves=all.filter(r=>r.leaf);
+
+// Domain view
+const place=r=>{
+ const chain=[];for(let p=r.parent;p;p=p.parent)chain.unshift(p);
+ const g=[...chain].reverse().find(p=>p.el.dataset.group);if(g)return g.el.dataset.group;
+ const vm=[...chain].reverse().find(p=>p.el.classList.contains('vm'));if(vm)return 'VM '+vm.n;
+ const hi=chain.findIndex(p=>p.el.classList.contains('host'));
+ const from=hi>=0?hi:chain.findIndex(p=>p.el.classList.contains('prov'))+1;
+ return chain.slice(from,from+2).map(p=>p.n).join(' · ')};
+const chip=r=>`<span class="${esc(r.el.className.replace(/\b(sel|hit|hitp)\b/g,''))}" data-id="${r.id}" tabindex="0">${esc(r.n)}</span>`;
+const domains=[...$('domaindata').content.children].map(i=>[i.dataset.name,i.dataset.tagline]);
+DV.innerHTML=domains.map(([d,tag])=>{const by={};
+ for(const r of leaves)if((r.domain||DEFDOM)===d){const g=(by[place(r)]??=[]);if(!g.some(y=>y.n===r.n))g.push(r)}
+ const n=Object.values(by).flat().filter(r=>!r.off).length;
+ return `<div class="b dom-card"><h3>${esc(d)}<em>${n} running</em></h3><p>${esc(tag)}</p><div class="k column">${Object.entries(by).sort().map(([pl,xs])=>`<div class="ns${xs.every(x=>x.plat)?' plat':''}"><h3>${esc(pl)}</h3><div class="k">${xs.map(chip).join('')}</div></div>`).join('')}</div></div>`}).join('');
+
+// Pan and zoom: left drag pans, the wheel zooms, two fingers pinch.
+let st={x:0,y:0,k:1};
+const apply=()=>{W.style.transform=`translate(${st.x}px,${st.y}px) scale(${st.k})`};
+const clampK=k=>Math.min(3,Math.max(.06,k));
+const zoomAt=(f,cx,cy)=>{const k=clampK(st.k*f);st.x=cx-(cx-st.x)*k/st.k;st.y=cy-(cy-st.y)*k/st.k;st.k=k;apply()};
+const fitRect=(x,y,w,h,max=1.4)=>{const vw=V.clientWidth,vh=V.clientHeight;const k=clampK(Math.min(vw/w,vh/h,max)*.94);st={k,x:(vw-w*k)/2-x*k,y:(vh-h*k)/2-y*k};apply()};
+const local=el=>{const r=el.getBoundingClientRect(),w=W.getBoundingClientRect();return {x:(r.left-w.left)/st.k,y:(r.top-w.top)/st.k,w:r.width/st.k,h:r.height/st.k}};
+const cur=()=>document.body.classList.contains('dom')?DV:HV;
+const fit=()=>{const r=local(cur());fitRect(r.x,r.y,r.w,r.h,1)};
+const start=()=>{const r=local(cur());const k=Math.min(V.clientWidth/r.w,V.clientHeight/r.h)*.94;if(k>=.55)return fit();st={k:.6,x:8-r.x*.6,y:8-r.y*.6};apply()};
+const zoomTo=el=>{const r=local(el);fitRect(r.x,r.y,r.w,r.h)};
+const touches=new Map();let moved=0,last=null,pinch=null,dragId=null;
+V.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});
+V.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.pointerType==='touch'){touches.set(e.pointerId,e);if(touches.size===2){const [a,b]=[...touches.values()];pinch=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);dragId=null;return}}
+ dragId=e.pointerId;moved=0;last={x:e.clientX,y:e.clientY}});
+V.addEventListener('pointermove',e=>{
+ if(e.pointerType==='touch'&&touches.has(e.pointerId)){touches.set(e.pointerId,e);if(touches.size===2&&pinch){const [a,b]=[...touches.values()],r=V.getBoundingClientRect();const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoomAt(d/pinch,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top);pinch=d;moved=99;return}}
+ if(e.pointerId!==dragId)return;
+ if(e.pointerType==='mouse'&&!(e.buttons&1)){dragId=null;V.classList.remove('drag');return}
+ const dx=e.clientX-last.x,dy=e.clientY-last.y;last={x:e.clientX,y:e.clientY};moved+=Math.abs(dx)+Math.abs(dy);
+ if(moved>4){if(!V.classList.contains('drag')){V.classList.add('drag');try{V.setPointerCapture(e.pointerId)}catch{}}st.x+=dx;st.y+=dy;apply()}});
+const up=e=>{touches.delete(e.pointerId);if(touches.size<2)pinch=null;if(e.pointerId===dragId)dragId=null;V.classList.remove('drag')};
+for(const t of ['pointerup','pointercancel','lostpointercapture'])V.addEventListener(t,up);
+V.addEventListener('wheel',e=>{e.preventDefault();const r=V.getBoundingClientRect();const d=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1);zoomAt(Math.exp(-d*.0018),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const mid=()=>[V.clientWidth/2,V.clientHeight/2];
+$('zin').onclick=()=>zoomAt(1.3,...mid());
+$('zout').onclick=()=>zoomAt(1/1.3,...mid());
+$('fit').onclick=fit;
+
+// Traffic links
+const visible=el=>{while(el&&el.parentElement&&!el.getClientRects().length)el=el.parentElement.closest('[data-id]');return el};
+const find=key=>{const [n,ns]=key.split('@');const r=all.find(x=>x.n===n&&(!ns||x.ns===ns));return r&&r.el};
+const links=[...$('linkdata').content.children].map(i=>[i.dataset.from,i.dataset.to,i.dataset.label]);
+const drawLinks=()=>{
+ L.setAttribute('width',W.offsetWidth);L.setAttribute('height',W.offsetHeight);
+ L.innerHTML='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#f7e463"/></marker></defs>'+links.map(([a,b,lab])=>{
+  const A=visible(find(a)),B=visible(find(b));if(!A||!B||A===B)return '';
+  const p=local(A),q=local(B);const x1=p.x+p.w/2,y1=p.y+p.h/2,x2=q.x+q.w/2,y2=q.y+q.h/2;
+  const dy=Math.max(80,Math.abs(x2-x1)*.25);const cy=Math.min(y1,y2)-dy;
+  return `<path d="M${x1},${y1} C${x1},${cy} ${x2},${cy} ${x2},${y2}" marker-end="url(#ah)"/><text x="${(x1+x2)/2}" y="${cy+dy*.25}" text-anchor="middle">${esc(lab)}</text>`}).join('')};
+
+// Details panel
+const I=$('info'),D=$('det');let selEl=null;
+const btn="font:500 14px system-ui,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;cursor:pointer;margin-right:6px";
+const show=el=>{
+ selEl?.classList.remove('sel');selEl=el;el.classList.add('sel');
+ const r=all[el.dataset.id];const inner=[];const walk=x=>x.kids.forEach(z=>z.leaf?inner.push(z):walk(z));walk(r);
+ const extra=[r.ns&&['Namespace',r.ns],r.leaf&&(ORIGIN[r.origin]||(DEFORIGIN&&r.el.classList.contains('s-pod')))&&['Defined by',ORIGIN[r.origin]||DEFORIGIN],r.leaf&&['Domain',r.domain||DEFDOM]].filter(Boolean);
+ const bg=r.leaf?'#f7e463;color:#1c1a06':r.el.classList.contains('host')?'#3b4fd8;color:#fff':'#4fc1c6;color:#06282a';
+ D.innerHTML=`<div class="crumb">${esc(r.path.join(' › '))}</div><h2>${esc(r.n)}</h2>${r.kind?`<span class="kind" style="background:${bg}">${esc(r.kind)}</span>`:''}
+ <dl>${extra.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${infoHTML(r)}</dl>
+ ${r.kids.length?`<p><b>Contains</b></p><ul>${r.kids.map(y=>`<li>${esc(y.n)}${y.s?` · ${esc(y.s)}`:''}${y.off?' (off)':''}</li>`).join('')}</ul>`:''}
+ ${inner.length>r.kids.length?`<p>${inner.length} items inside, ${inner.filter(z=>z.plat).length} of them platform.</p>`:''}
+ <p>${document.body.classList.contains('dom')&&r.leaf?`<button type="button" id="om" style="${btn};background:#4fc1c6;color:#06282a;border:0">Show on host map</button>`:''}<button type="button" id="zt" style="${btn};background:#16245a;color:#eef1ff;border:1px solid #2a3872">Zoom to this</button></p>`;
+ $('zt').onclick=()=>zoomTo(el);
+ $('om')?.addEventListener('click',()=>{setView('hosts');const v=visible(r.el);show(v);zoomTo(v)});
+ I.classList.add('open')};
+const target=t=>t.classList.contains('c')?t:t.parentElement;
+W.addEventListener('click',e=>{if(moved>4)return;const t=e.target.closest('.c,h3');if(t&&t.closest('[data-id]'))show(target(t))});
+W.addEventListener('dblclick',e=>{const t=e.target.closest('[data-id]');if(t)zoomTo(t)});
+W.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.c,h3');if(t&&t.closest('[data-id]')){e.preventDefault();const el=target(t);show(el);zoomTo(el)}});
+$('x').onclick=()=>{I.classList.remove('open');selEl?.classList.remove('sel')};
+
+// Search
+const Q=$('q'),HITS=$('hits');
+const search=()=>{
+ const q=Q.value.trim().toLowerCase();W.querySelectorAll('.hit,.hitp').forEach(e=>e.classList.remove('hit','hitp'));
+ document.body.classList.toggle('q',!!q);if(!q){HITS.textContent='';return []}
+ const hits=[...cur().querySelectorAll('[data-id]')].filter(e=>{const r=all[e.dataset.id];return e.getClientRects().length&&[r.n,r.s,r.ns,r.domain,infoHTML(r)].join(' ').toLowerCase().includes(q)});
+ hits.forEach(e=>{e.classList.add('hit');let p=e.parentElement.closest('[data-id]');while(p){p.classList.add('hitp');p=p.parentElement.closest('[data-id]')}});
+ HITS.textContent=hits.length+' found';return hits};
+Q.addEventListener('input',search);
+Q.addEventListener('keydown',e=>{if(e.key==='Enter'){const h=search();if(h[0]){show(h[0]);zoomTo(h[0])}}});
+
+// Toggles, remembered in this browser
+const tog=(id,cls)=>{const c=$(id);try{const s=localStorage.getItem('envmap-'+id);if(s!==null)c.checked=s==='1'}catch{}
+ const f=()=>{document.body.classList.toggle(cls,!c.checked);drawLinks();search()};
+ c.addEventListener('change',()=>{try{localStorage.setItem('envmap-'+id,c.checked?'1':'0')}catch{}f()});document.body.classList.toggle(cls,!c.checked)};
+tog('plat','noplat');tog('offs','nooff');tog('lnk','nolinks');
+
+// Views, routed on the hash (#hosts, #domains)
+const setView=v=>{const dom=v==='domains';document.body.classList.toggle('dom',dom);$('vh').setAttribute('aria-pressed',!dom);$('vd').setAttribute('aria-pressed',dom);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);search();drawLinks();start()};
+$('vh').onclick=()=>setView('hosts');
+$('vd').onclick=()=>setView('domains');
+addEventListener('hashchange',()=>setView(location.hash==='#domains'?'domains':'hosts'));
+const ro=new ResizeObserver(()=>drawLinks());ro.observe(W);
+document.fonts?.ready.then(()=>{drawLinks();start()});
+setView(location.hash==='#domains'?'domains':'hosts');
+}
+
+</script>
+</body>
+</html>

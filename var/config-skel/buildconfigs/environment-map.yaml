@@ -1,0 +1,8 @@
+name: Environment map
+
+outputdir: environment-map
+
+template: environment-map
+
+datafiles:
+  map: data/environment-map.yaml
