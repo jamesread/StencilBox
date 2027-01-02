@@ -14,6 +14,7 @@ import (
 
 	"github.com/jamesread/StencilBox/internal/buildconfigs"
 	"github.com/jamesread/StencilBox/internal/buildinfo"
+	"github.com/jamesread/StencilBox/internal/execlog"
 	"github.com/jamesread/StencilBox/internal/scraper"
 	"github.com/jamesread/golure/pkg/dirs"
 	"github.com/jamesread/golure/pkg/easyexec"
@@ -383,21 +384,33 @@ func runVite(bctx *BuildContext, temporaryOutputDir string, finalOutputDir strin
 		return
 	}
 
-	req := &easyexec.ExecRequest{
+	req := viteRequest(temporaryOutputDir, finalOutputDir, remainingSubprocessSeconds(bctx.Ctx))
+	res := easyexec.ExecWithRequest(req)
+	log.WithFields(log.Fields{"buildConfig": bctx.BuildConfig.Name, "step": "vite"}).Debugf("Vite output:\n%s", res.Output)
+
+	if err := execlog.Check(buildCommand(bctx, "vite", req), res); err != nil {
+		bctx.UpdateChannel <- fmt.Sprintf("Vite output:\n%s", res.Output)
+		failBuild(bctx.BuildStatus, bctx.UpdateChannel, "Vite build failed: "+err.Error())
+		return
+	}
+
+	bctx.UpdateChannel <- "Vite build completed successfully"
+}
+
+func viteRequest(temporaryOutputDir, finalOutputDir string, timeout float64) *easyexec.ExecRequest {
+	return &easyexec.ExecRequest{
 		Executable:       "vite",
 		Args:             []string{"build", "--outDir", finalOutputDir, "--base", "./"},
 		WorkingDirectory: temporaryOutputDir,
-		Log:              true,
-		Timeout:          remainingSubprocessSeconds(bctx.Ctx),
+		Timeout:          timeout,
 	}
+}
 
-	res := easyexec.ExecWithRequest(req)
-
-	if res.ExitCode != 0 {
-		bctx.UpdateChannel <- fmt.Sprintf("Vite output:\n%s", res.Output)
-		failBuild(bctx.BuildStatus, bctx.UpdateChannel, fmt.Sprintf("Vite build failed with exit code %d", res.ExitCode))
-	} else {
-		bctx.UpdateChannel <- "Vite build completed successfully"
+func buildCommand(bctx *BuildContext, step string, req *easyexec.ExecRequest) execlog.Command {
+	return execlog.Command{
+		BuildConfig: bctx.BuildConfig.Name,
+		Step:        step,
+		Command:     execlog.CommandLine(req.Executable, req.Args),
 	}
 }
 
@@ -494,6 +507,8 @@ func remainingSubprocessSeconds(ctx context.Context) float64 {
 	return s
 }
 
+// cloneRepos clones or pulls each repo of the build config. A repo that fails is reported and
+// logged with its context; the build goes on with whatever copy of the repo is already on disk.
 func cloneRepos(bctx *BuildContext, outputDir string) {
 	for _, repo := range bctx.BuildConfig.Repos {
 		if abortBuild(bctx.Ctx, bctx.BuildStatus, bctx.UpdateChannel) {
@@ -501,11 +516,16 @@ func cloneRepos(bctx *BuildContext, outputDir string) {
 		}
 		bctx.UpdateChannel <- fmt.Sprintf("Cloning repo %s", repo.URL)
 
-		cloneRepo(bctx.Ctx, repo, outputDir)
+		if err := cloneRepo(bctx.Ctx, bctx.BuildConfig.Name, repo, outputDir); err != nil {
+			bctx.UpdateChannel <- "Warning: " + err.Error()
+		}
 	}
 }
 
-func cloneRepo(ctx context.Context, repo buildconfigs.GitRepo, outputDir string) {
+// defaultRepoBranch is the branch golure's git.CloneOrPull checks out when none is given.
+const defaultRepoBranch = "main"
+
+func cloneRepo(ctx context.Context, buildConfigName string, repo buildconfigs.GitRepo, outputDir string) error {
 	repoTimeout := math.Max(repo.Timeout, 60.0)
 	if rem := remainingSubprocessSeconds(ctx); rem < repoTimeout {
 		repoTimeout = rem
@@ -518,15 +538,39 @@ func cloneRepo(ctx context.Context, repo buildconfigs.GitRepo, outputDir string)
 		GitUrl:   repo.URL,
 		LocalDir: outputDir,
 		Timeout:  repo.Timeout,
-		Log:      true,
+		Branch:   defaultRepoBranch,
 	}
 
 	res := git.CloneOrPull(req)
+
+	if err := execlog.Check(gitCommand(buildConfigName, req, res), res.ExecResult); err != nil {
+		return err
+	}
 
 	if res.WasCloned {
 		log.Infof("Cloned repo %s to %s", repo.URL, outputDir)
 	} else {
 		log.Infof("Pulled repo %s in %s", repo.URL, outputDir)
+	}
+
+	return nil
+}
+
+// gitCommand describes the git command CloneOrPull ran last. A pull runs checkout, then fetch
+// when needed, then pull, and reports only the result of the last one that ran.
+func gitCommand(buildConfigName string, req *git.CloneOrPullRequest, res *git.CloneOrPullResult) execlog.Command {
+	if res.WasCloned {
+		return execlog.Command{
+			BuildConfig: buildConfigName,
+			Step:        "git-clone",
+			Command:     execlog.CommandLine("git", []string{"clone", "-b", req.Branch, req.GitUrl}) + " (in " + req.LocalDir + ")",
+		}
+	}
+
+	return execlog.Command{
+		BuildConfig: buildConfigName,
+		Step:        "git-pull",
+		Command:     "git checkout/fetch/pull " + req.Branch + " (in " + filepath.Join(req.LocalDir, res.RepoName) + ")",
 	}
 }
 
