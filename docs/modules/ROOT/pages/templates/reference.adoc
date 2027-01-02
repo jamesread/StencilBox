@@ -1,0 +1,137 @@
+= Template Reference
+
+Everything a template can use, in one place. For how to add a template, see xref:templates/index.adoc[Templates].
+
+== The language
+
+Templates are Go https://pkg.go.dev/text/template[`text/template`] files. A build reads the template's `index.html` and writes the result to the build config's output directory.
+
+[source,html]
+----
+<h1>{{ .links.title | html }}</h1>
+{{ range .links.items }}
+  <a href="{{ .url | safeURL | html }}">{{ .name | html }}</a>
+{{ end }}
+----
+
+Go's own actions and functions all work: `if`, `else`, `range`, `with`, `define`, `template`, `block`, `and`, `or`, `not`, `len`, `index`, `slice`, `print`, `printf`, `eq`, `ne`, `lt`, `le`, `gt`, `ge`, `html`, `js` and `urlquery`.
+
+== Data
+
+Each entry under `datafiles` in the build config is read as YAML and given to the template under its name:
+
+[source,yaml]
+----
+datafiles:
+  links: data/links.yaml      # {{ .links }}
+  services: data/status.yaml  # {{ .services }}
+----
+
+YAML maps become maps, lists become lists, and unquoted dates become times (see `formatDateTime`).
+
+=== Missing keys
+
+A key that a data file leaves out, or sets to null, prints as empty text: `{{ .subtitle }}` and `{{ .site.owner.name }}` print nothing. Comparing a missing key is false, so `{{ if eq .type "item" }}` needs no check that `type` exists. Use `has` to tell a missing key from an empty one, and `default` for a fallback.
+
+=== Order
+
+`range` over a map goes through the keys in alphabetical order, not the order the data file lists them in. When order matters, use a list, eg `info: [{key: Role, value: Router}, {key: CPU, value: 4 cores}]`.
+
+== Variables every build adds
+
+|===
+| Variable | Value
+
+| `.webuiUrl` | The web UI page for the build config that made this page. Root-relative unless `STENCILBOX_WEBUI_URL_BASE` is set.
+| `.version` | The StencilBox version that ran the build.
+| `.buildDate` | When the build ran, in RFC 3339 format.
+| `.buildDateFormatted` | When the build ran, eg "January 2, 2027 at 9:00 AM UTC".
+| `.buildconfig` | The build config: `Name`, `Template`, `OutputDir` and its other fields.
+| `.hooks.head`, `.hooks.body` | Hook content from the build config's repos; see <<_hooks>>.
+|===
+
+== Functions StencilBox adds
+
+=== Text and links
+
+|===
+| Function | Example | Does
+
+| `upper`, `lower` | `.name \| upper` | Change case.
+| `replace` | `replace .name "-" " "` | Replace every match.
+| `safeURL` | `.url \| safeURL \| html` | Keeps http, https, mailto and relative links; anything else (eg `javascript:`) becomes `#`. Still needs `html`.
+| `formatDateTime` | `formatDateTime .lastUpdated` | "16 Nov 2026, 08:00 UTC", or "16 Nov 2026" for a date. Other text is kept as it is.
+| `linkIconHTML` | `linkIconHTML .icon "favicon" ""` | An icon for a link: inline SVG for local SVG files, otherwise an `<img>`. Takes the icon path, a CSS class and extra attributes.
+|===
+
+=== Data
+
+|===
+| Function | Example | Does
+
+| `default` | `.title \| default "Untitled"` | A fallback for a missing or empty value. `0` and `false` are kept.
+| `has` | `if has . "children"` | Whether a map has a key, even one with an empty value.
+| `toJSON` | `{{ .map \| toJSON }}` | The value as JSON, for page scripts; see <<_data_for_page_scripts>>.
+| `list` | `range list "urgent" "high"` | A list of its arguments.
+| `dict` | `template "card" (dict "item" . "sources" $sources)` | A map from key/value pairs, eg to pass several values to a sub-template.
+|===
+
+=== Lists
+
+|===
+| Function | Example | Does
+
+| `where` | `where .items "category" "work"` | Items whose key equals a value. Values compare as text, so `2` matches `"2"`.
+| `whereNot` | `whereNot .items "state" "done"` | Items whose key does not equal a value.
+| `whereIn` | `whereIn .items "state" (list "waiting" "blocked") true` | Items whose key is (`true`) or is not (`false`) in a list.
+| `pluck` | `pluck .categories "id"` | One key from every item.
+| `overdue` | `len (overdue .items)` | Items whose `due` date is before the build day.
+| `dueLabel` | `dueLabel .due` | "Overdue by 2 days", "Due today", "Due in 3 days" or "Due 2 Dec".
+| `isOverdue` | `if isOverdue .due` | Whether a date is before the build day.
+|===
+
+== Escaping
+
+A template writes data into the page exactly as it is, so escape everything that comes from a data file:
+
+* text in HTML or attributes: `{{ .name | html }}`
+* links: `{{ .url | safeURL | html }}`
+* data for scripts: `toJSON` inside a `<script type="application/json">` element, as below
+
+This matters most when other people can edit data files through the web UI, API or MCP. Don't put data inside a `<style>` element or a `style` attribute: `html` does not make CSS safe. Map data to a fixed set of class names instead.
+
+=== Data for page scripts
+
+[source,html]
+----
+<script type="application/json" id="data">{{ .map | toJSON }}</script>
+<script>
+  const data = JSON.parse(document.getElementById("data").textContent);
+</script>
+----
+
+`toJSON` writes `<`, `>` and `&` as `\u003c`, `\u003e` and `\u0026`, so the data cannot end the element, whatever the data file holds. It is only safe inside a `type="application/json"` element read with `JSON.parse`: not inside a script that runs, and not in an attribute.
+
+== Hooks
+
+When a build config has repos, StencilBox looks in each for `head.html` and `body.html`, and gives their content to the template as `.hooks.head` and `.hooks.body`. Put them where they belong:
+
+[source,html]
+----
+<head>
+  ...
+  {{ .hooks.head }}
+</head>
+<body>
+  {{ .hooks.body }}
+----
+
+Hook content comes from your own repos and is written as it is, without escaping. See xref:repos/index.adoc[Custom Repos].
+
+== Layers
+
+`layers` in a template's `metadata.yaml` copies shared files next to `index.html` when the site is built. `femtocrank` adds `femtocrank.css` and `femtocrank-dark.css`; any other name copies that layer's files under `layers/`. See xref:templates/index.adoc#_metadata_yaml[metadata.yaml].
+
+== Checking a template
+
+`StencilBox validate` parses every template and runs it against its build configs' data files, without building anything. See xref:config/cli.adoc[Command line].
