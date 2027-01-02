@@ -29,11 +29,11 @@ You should be able to save this `docker-compose.yml` file in a directory of your
 docker-compose up -d
 ----
 
-This command will start the StencilBox service in detached mode. You can then access StencilBox by navigating to `http://localhost:8080` in your web browser.
+This command will start the StencilBox service in detached mode. You can then access StencilBox by navigating to `http://localhost:4337` in your web browser.
 
 == Next steps
 
-If you see a web interface when you navigate to `http://localhost:8080`, then StencilBox is running successfully. You can now proceed to the xref:getting-started.adoc[Getting Started Guide] to learn how to create your first static site with StencilBox.
+If you see a web interface when you navigate to `http://localhost:4337`, then StencilBox is running successfully. You can now proceed to the xref:getting-started.adoc[Getting Started Guide] to learn how to create your first static site with StencilBox.
 
 == Troubleshooting
 

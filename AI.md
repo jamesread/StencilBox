@@ -3,7 +3,7 @@
 ## Runtime:
 
 - [x] The project does not include any AI functionality at runtime.
-- [x] The project may well add MCP support in the future, as an API for your own AI to talk to.
+- [x] The project includes an MCP server, as an API for your own AI to talk to. StencilBox itself does not connect to any AI.
 - [x] No data, usage, or similar is sent to, or analyized by AI.
 
 ## Development - Contributions
