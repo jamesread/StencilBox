@@ -20,7 +20,7 @@ The response has the file's `content` and its `sha256`.
 
 === Update a data file
 
-`UpdateDataFile` replaces a data file that a build config names, then rebuilds every build config that uses the file. It needs the `datafiles.edit` permission and, for a key limited to some build configs, one of those build configs.
+`UpdateDataFile` replaces a data file that a build config names, then rebuilds every build config that uses the file. It needs the `datafiles.edit` permission and, for a key limited to some build configs, one of those build configs. A data file that comes from a repo (see xref:buildconfigs/index.adoc#_data_files_from_a_repo[Data files from a repo]) cannot be updated: change it in the repo instead.
 
 [source,bash]
 ----

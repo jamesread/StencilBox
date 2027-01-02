@@ -84,10 +84,10 @@ func (r *buildRun) execute() {
 	steps := []func() bool{
 		r.prepareDirs,
 		r.loadTemplate,
+		r.cloneRepositories,
 		r.loadDatafiles,
 		r.processLinks,
 		r.openOutputFile,
-		r.cloneRepositories,
 		r.renderTemplate,
 		r.copyLayerFiles,
 		r.runViteBuild,
@@ -167,7 +167,7 @@ func (r *buildRun) loadDatafiles() bool {
 	for name, path := range r.BuildConfig.Datafiles {
 		log.Infof("Adding datafile %v with path %v", name, path)
 
-		dat, err := readDatafile(path, filepath.Dir(r.BuildConfig.Path))
+		dat, err := readDatafile(r.BuildConfig, path)
 		if err != nil {
 			return r.fail("Error reading datafile " + name + ": " + err.Error())
 		}
@@ -220,6 +220,8 @@ func (r *buildRun) openOutputFile() bool {
 	return true
 }
 
+// cloneRepositories clones or pulls the build config's repos. It runs before loadDatafiles, so
+// "repo:" data files are read from the commit just pulled.
 func (r *buildRun) cloneRepositories() bool {
 	r.repoStorageDir = getRepoStorageDir(r.BuildConfig)
 	cloneRepos(r.BuildContext, r.repoStorageDir)
@@ -341,7 +343,7 @@ func getHookData(hookName string, repo *buildconfigs.GitRepo, cfg *buildconfigs.
 }
 
 func getRepoStorageDir(cfg *buildconfigs.BuildConfig) string {
-	repoStorageDir := filepath.Join(filepath.Dir(cfg.Path), "repos")
+	repoStorageDir := buildconfigs.RepoStorageDir(cfg)
 
 	// Check if the directory exists
 	if _, err := os.Stat(repoStorageDir); os.IsNotExist(err) {
@@ -801,8 +803,11 @@ func findExistingIconFile(iconsDir, baseName string) string {
 	return ""
 }
 
-func readDatafile(path string, buildconfigPath string) (any, error) {
-	path = filepath.Join(buildconfigPath, path)
+func readDatafile(cfg *buildconfigs.BuildConfig, datafile string) (any, error) {
+	path, err := buildconfigs.ResolveDatafile(cfg, datafile)
+	if err != nil {
+		return nil, err
+	}
 
 	content, err := os.ReadFile(path)
 

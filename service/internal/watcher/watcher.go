@@ -65,6 +65,12 @@ func (dfw *DataFileWatcher) watchConfigDatafiles(configName string, config *buil
 	configDir := filepath.Dir(config.Path)
 
 	for datafileName, datafilePath := range config.Datafiles {
+		// Repo data files change only when a build pulls the repo, and that build reads them.
+		// Watching them would rebuild again after every pull that changed one.
+		if buildconfigs.DatafileRepo(config, datafilePath) != "" {
+			continue
+		}
+
 		// Construct absolute path
 		absPath := filepath.Join(configDir, datafilePath)
 

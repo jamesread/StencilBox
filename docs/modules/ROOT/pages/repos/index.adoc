@@ -31,7 +31,7 @@ image::custom-repo-added.png[Custom repo example]
 When you add a repo in your build config, StencilBox will clone the repository to a temporary location during the build process. How these repos are used depends on the content;
 
 * If the repo contains `body.html` or `head.html` files, these are treated as "hooks" and will be injected directly into the template at the appropriate hook locations. These can contain any valid HTML (including `<script>` tags for JavaScript, or `<style>` tags for CSS).
-* If the repo contains a template, then you can reference that template in your build config by setting the `template` field to the path of the repo. eg: `repos/my-custom-repo`. 
+* If the repo contains a template, then you can reference that template in your build config by setting the `template` field to the path of the repo. eg: `repos/my-custom-repo`.
+* If the repo contains data files, a build config can read them with a `repo:` data file path, eg `links: repo:my-custom-repo/links.yaml`. See xref:buildconfigs/index.adoc#_data_files_from_a_repo[Data files from a repo].
 
-Custom repos can contain basically anything you want. 
-
+Custom repos can contain basically anything you want.
