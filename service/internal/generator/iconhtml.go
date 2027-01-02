@@ -27,6 +27,9 @@ func getNewTemplater(outputDir string) *template.Template {
 		"overdue":        overdue,
 		"dueLabel":       dueLabel,
 		"isOverdue":      isOverdue,
+		"toJSON":         toJSON,
+		"default":        defaultValue,
+		"has":            has,
 		"linkIconHTML": func(iconPath, cssClass, extraAttrs string) string {
 			return renderLinkIconHTML(outputDir, iconPath, cssClass, extraAttrs)
 		},
