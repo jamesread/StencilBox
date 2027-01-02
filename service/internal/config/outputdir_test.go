@@ -1,4 +1,4 @@
-package clientapi
+package config
 
 import (
 	"os"
@@ -7,9 +7,9 @@ import (
 
 func TestFindOutputDirEnvOverride(t *testing.T) {
 	t.Setenv("STENCILBOX_OUTPUT_DIR", "/custom/output")
-	got := findOutputDir()
+	got := FindOutputDir()
 	if got != "/custom/output" {
-		t.Fatalf("findOutputDir() = %q, want /custom/output", got)
+		t.Fatalf("FindOutputDir() = %q, want /custom/output", got)
 	}
 }
 
@@ -25,8 +25,8 @@ func TestDefaultOutputDirWithoutConfigRoot(t *testing.T) {
 func TestFindOutputDirUsesExistingPathFromEnv(t *testing.T) {
 	outputDir := t.TempDir()
 	t.Setenv("STENCILBOX_OUTPUT_DIR", outputDir)
-	got := findOutputDir()
+	got := FindOutputDir()
 	if got != outputDir {
-		t.Fatalf("findOutputDir() = %q, want %q", got, outputDir)
+		t.Fatalf("FindOutputDir() = %q, want %q", got, outputDir)
 	}
 }

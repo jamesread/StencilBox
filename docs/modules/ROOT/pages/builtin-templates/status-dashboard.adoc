@@ -124,7 +124,7 @@ femtocrank is installed with StencilBox's build tools (`var/tools`, or `/app/too
 
 == Template functions
 
-The template uses functions that any StencilBox template can use:
+The template uses functions that any StencilBox template can use. All of them are in the xref:templates/reference.adoc[Template Reference].
 
 |===
 | Function | Example | Does
@@ -138,4 +138,9 @@ The template uses functions that any StencilBox template can use:
 | `dueLabel`, `isOverdue` | `dueLabel .due` | "Overdue by 2 days", "Due today", "Due in 3 days", "Due 2 Dec"
 | `formatDateTime` | `formatDateTime .lastUpdated` | "16 Nov 2026, 08:00 UTC"
 | `safeURL` | `.url \| safeURL \| html` | Drops links that could run script
+| `toJSON` | `<script type="application/json" id="data">{{ .map \| toJSON }}</script>` | The value as JSON, for page scripts to read with `JSON.parse`. `<`, `>` and `&` are escaped, so it cannot close the script element
+| `default` | `.title \| default "Untitled"` | A fallback when the value is missing or empty (`0` and `false` are kept)
+| `has` | `if has . "children"` | Whether a map has a key, even one with an empty value
 |===
+
+Go ranges over a map in key order, not the order the data file lists it in. When order matters, write a list, eg `info: [{key: Role, value: Router}, {key: CPU, value: N3700}]`.

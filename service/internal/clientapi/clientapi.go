@@ -21,12 +21,12 @@ import (
 	client "github.com/jamesread/StencilBox/gen/StencilBox/clientapi/v1/clientapi_pbconnect"
 	"github.com/jamesread/StencilBox/internal/buildconfigs"
 	"github.com/jamesread/StencilBox/internal/buildinfo"
+	"github.com/jamesread/StencilBox/internal/config"
 	"github.com/jamesread/StencilBox/internal/generator"
 	"github.com/jamesread/StencilBox/internal/iam"
 	"github.com/jamesread/StencilBox/internal/watcher"
 	armhealth "github.com/jamesread/armature-health/v2"
 	"github.com/jamesread/armature-iam/rbac"
-	"github.com/jamesread/golure/pkg/dirs"
 	log "github.com/sirupsen/logrus"
 )
 
@@ -51,7 +51,7 @@ type ClientApi struct {
 	builds sync.WaitGroup // builds in progress, waited for on shutdown
 
 	historyMu   sync.RWMutex // protects buildHistory
-	dataFilesMu sync.Mutex   // serialises UpdateDataFile, so expected_sha256 checks are reliable
+	dataFilesMu sync.Mutex   // serialises data file and template writes, so expected_sha256 checks are reliable
 	shutdownMu  sync.Mutex   // protects shuttingDown and builds.Add
 
 	defaultAdminPassword atomic.Bool // the admin account still has the default password
@@ -73,7 +73,7 @@ func NewServer(authLayer *iam.AuthLayer, db *sql.DB) *ClientApi {
 	api.refreshDefaultAdminPassword(context.Background())
 	api.buildConfigs = buildconfigs.ReadConfigFiles()
 	api.templates = readTemplates()
-	api.BaseOutputDir, _ = filepath.Abs(findOutputDir())
+	api.BaseOutputDir, _ = filepath.Abs(config.FindOutputDir())
 	api.historyPath = buildHistoryPath(api.BaseOutputDir)
 	api.buildHistory = loadBuildHistory(api.historyPath)
 	api.buildCtx, api.buildCancel = context.WithCancel(context.Background())
@@ -116,33 +116,6 @@ func (c *ClientApi) queueStartupBuilds() {
 		log.Infof("Queueing startup build for config: %s", name)
 		c.autoRebuild(name)
 	}
-}
-
-func findOutputDir() string {
-	if dir := strings.TrimSpace(os.Getenv("STENCILBOX_OUTPUT_DIR")); dir != "" {
-		return dir
-	}
-
-	outputdir, err := dirs.GetFirstExistingDirectory("output", []string{
-		"/config/output/",
-		"/var/www/StencilBox/",
-		"../sb-output/",
-	})
-
-	if err != nil {
-		def := defaultOutputDir()
-		log.Warnf("Did not find the output directory, using default %s", def)
-		return def
-	}
-
-	return outputdir
-}
-
-func defaultOutputDir() string {
-	if _, err := os.Stat("/config"); err == nil {
-		return "/config/output"
-	}
-	return "./sb-output"
 }
 
 func (c *ClientApi) Init(ctx context.Context, req *connect.Request[pb.InitRequest]) (*connect.Response[pb.InitResponse], error) {
@@ -381,10 +354,12 @@ func (c *ClientApi) GetTemplates(ctx context.Context, req *connect.Request[pb.Ge
 
 	for _, template := range c.templates {
 		response.Templates = append(response.Templates, &pb.Template{
-			Name:         template.Name,
-			Source:       template.Source,
-			Status:       template.Status,
-			BuildConfigs: c.getBuildConfigsForTemplate(ctx, template.Name),
+			Name:             template.Name,
+			Source:           template.Source,
+			Status:           template.Status,
+			DocumentationUrl: template.DocumentationURL,
+			Description:      template.Description,
+			BuildConfigs:     c.getBuildConfigsForTemplate(ctx, template.Name),
 		})
 	}
 
@@ -462,7 +437,7 @@ func (c *ClientApi) GetTemplate(ctx context.Context, req *connect.Request[pb.Get
 
 	template, found := c.templates[req.Msg.TemplateName]
 
-	log.Infof("Getting template: %+v %+v", c.templates, req.Msg.TemplateName)
+	log.Debugf("Getting template %s (found: %v)", req.Msg.TemplateName, found)
 
 	if found {
 		response.Template = &pb.Template{

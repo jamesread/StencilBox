@@ -56,3 +56,27 @@ The built page will be saved in the output directory defined in the build config
 image::homepage-built.png[Built Page]
 
 The template used in this Build Config is xref:builtin-templates/links-homepage.adoc[links-homepage].
+
+== Data files from a repo
+
+Data file paths are relative to the directory of the build config. If you keep a data file in Git, a data file can instead come from one of the build config's xref:repos/index.adoc[repos], so the repo is the only copy. Start the path with `repo:`, then the repo's name (the last part of its URL, without `.git`), then the path of the file inside the repo;
+
+.Build Config (`buildconfigs/homepage.yml`)
+[source,yaml]
+----
+name: homepage
+
+outputdir: homepage
+
+template: links-homepage
+
+repos:
+  - url: https://github.com/example/homepage-data.git
+
+datafiles:
+  links: repo:homepage-data/sites.yml
+----
+
+* The repo must be listed in the build config's `repos`. The path must stay inside the repo: `..`, absolute paths, and symlinks that point out of the repo are refused, and the build fails.
+* Every build clones or pulls the repo before it reads data files, so a build always uses the latest commit. To publish a change, push it to the repo, then start a build (from the web UI, the API, or the `stencilbox_start_build` MCP tool). StencilBox does not watch repo data files for changes, as it does local data files.
+* A repo data file cannot be changed through StencilBox. `UpdateDataFile` refuses it with a `failed_precondition` error that names the repo, because the next pull would lose the change. This also applies to a plain path into the clone directory, such as `repos/homepage-data/sites.yml`.

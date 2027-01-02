@@ -294,25 +294,48 @@ func run() error {
 // the 30s Kubernetes default; Docker only waits 10s unless --stop-timeout is raised.
 const shutdownGracePeriod = 25 * time.Second
 
-func shutdown(srv *http.Server, apiServer *clientapi.ClientApi) {
+// httpDrainPeriod is how long ordinary requests get to finish once no build is running. Only
+// builds earn the full grace period: long-lived requests (event streams, slow clients) would
+// otherwise hold every shutdown for shutdownGracePeriod, past the container runtime's timeout.
+const httpDrainPeriod = 1 * time.Second
+
+// buildWaiter refuses new builds and waits, until ctx expires, for builds in progress.
+type buildWaiter interface {
+	Shutdown(ctx context.Context)
+}
+
+func shutdown(srv *http.Server, builds buildWaiter) {
 	log.Infof("Shutting down, waiting up to %v for builds in progress", shutdownGracePeriod)
 
 	ctx, cancel := context.WithTimeout(context.Background(), shutdownGracePeriod)
 	defer cancel()
 
-	// Stop accepting builds first, so a request arriving during shutdown is refused rather than started.
-	apiDone := make(chan struct{})
+	// Stop listening and stop accepting builds at the same time, so a request arriving during
+	// shutdown is refused rather than started.
+	httpDone := make(chan error, 1)
 	go func() {
-		apiServer.Shutdown(ctx)
-		close(apiDone)
+		httpDone <- srv.Shutdown(ctx)
 	}()
 
-	if err := srv.Shutdown(ctx); err != nil && !errors.Is(err, http.ErrServerClosed) {
+	builds.Shutdown(ctx)
+
+	drainHTTP(srv, httpDone)
+
+	log.Info("StencilBox stopped")
+}
+
+// drainHTTP gives requests still open once builds are done httpDrainPeriod to finish, then
+// closes their connections.
+func drainHTTP(srv *http.Server, httpDone <-chan error) {
+	var err error
+	select {
+	case err = <-httpDone:
+	case <-time.After(httpDrainPeriod):
+		err = errors.New("requests still open after builds finished")
+	}
+
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Warnf("HTTP server did not shut down cleanly, closing connections: %v", err)
 		_ = srv.Close()
 	}
-
-	<-apiDone
-
-	log.Info("StencilBox stopped")
 }

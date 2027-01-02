@@ -20,7 +20,7 @@ The response has the file's `content` and its `sha256`.
 
 === Update a data file
 
-`UpdateDataFile` replaces a data file that a build config names, then rebuilds every build config that uses the file. It needs the `datafiles.edit` permission and, for a key limited to some build configs, one of those build configs.
+`UpdateDataFile` replaces a data file that a build config names, then rebuilds every build config that uses the file. It needs the `datafiles.edit` permission and, for a key limited to some build configs, one of those build configs. A data file that comes from a repo (see xref:buildconfigs/index.adoc#_data_files_from_a_repo[Data files from a repo]) cannot be updated: change it in the repo instead.
 
 [source,bash]
 ----
@@ -60,6 +60,28 @@ curl -X POST https://stencilbox.example.com/api/StencilBox.clientapi.v1.StencilB
 * A data file is written to `data/<build config>-<name>.yaml` unless you give a `path`. To share a data file between build configs, give the `path` of an existing file and no `content`.
 * Data file paths must be inside the build configs directory. StencilBox will not write data files anywhere else, including with `UpdateDataFile`: a hand-written build config that names a file outside the directory can still read it, but it can only be changed on disk.
 
+=== Manage custom templates
+
+`GetTemplates` lists every template with its `name`, `source` (`built-in` or `custom`), `description` from its `metadata.yaml`, and the build configs that use it. `GetTemplateFile` reads one file of a template, built-in or custom, and returns its `content` and `sha256`; it needs `buildconfigs.view`. `PutTemplateFile` creates or replaces a file of a custom template, creating the template if it does not exist yet, then rebuilds every build config that uses the template. It needs `buildconfigs.manage`.
+
+[source,bash]
+----
+curl -X POST https://stencilbox.example.com/api/StencilBox.clientapi.v1.StencilBoxApiService/PutTemplateFile \
+  -H 'Authorization: Bearer sbk_...' -H 'Content-Type: application/json' \
+  -d '{"templateName": "team-links", "filePath": "index.html", "content": "<html>...</html>"}'
+
+curl -X POST https://stencilbox.example.com/api/StencilBox.clientapi.v1.StencilBoxApiService/GetTemplateFile \
+  -H 'Authorization: Bearer sbk_...' -H 'Content-Type: application/json' \
+  -d '{"templateName": "team-links", "filePath": "index.html"}'
+----
+
+* Templates are written to the custom templates directory (see xref:templates/index.adoc[Templates]), which is created if needed. Built-in templates are never changed.
+* A template is usable once it has an `index.html`. Write that and, optionally, a `metadata.yaml` (which must be valid YAML).
+* Template names are lower case letters, digits and dashes, starting with a letter or digit, at most 63 characters. File paths are relative to the template's directory: no absolute paths, no `..`, no hidden files, and no symlinks that lead outside the custom templates directory. Files are at most 5 MiB.
+* A custom template with the same name as a built-in template takes priority over it, as it does on disk. To adapt a built-in template, read its files with `GetTemplateFile` and write them under the same name (or a new one).
+* `expectedSha256` works as for `UpdateDataFile`, against the custom template's file. When the file does not exist yet, leave it out (or pass the hash of empty content).
+* For a key limited to some build configs, the write is refused unless the key can use every build config that uses the template.
+
 == MCP
 
 StencilBox serves a https://modelcontextprotocol.io[Model Context Protocol] server at `/mcp`, using Streamable HTTP. Point your AI assistant at `https://stencilbox.example.com/mcp`, with the header `Authorization: Bearer sbk_...`. MCP accepts API keys only, not browser cookies.
@@ -77,6 +99,8 @@ StencilBox serves a https://modelcontextprotocol.io[Model Context Protocol] serv
 | `stencilbox_update_data_file` | Replace a data file and rebuild | `datafiles.edit`
 | `stencilbox_create_build_config` | Create a build config | `buildconfigs.manage`
 | `stencilbox_create_data_file` | Add a data file to a build config | `buildconfigs.manage`
+| `stencilbox_get_template_file` | Read a file of a template, with its `sha256` | `buildconfigs.view`
+| `stencilbox_put_template_file` | Create or replace a custom template's file and rebuild | `buildconfigs.manage`
 | `stencilbox_start_build` | Build a site and wait for the result | `builds.run`
 | `stencilbox_clear_build_cache` | Clear a build config's cache | `builds.run`
 |===

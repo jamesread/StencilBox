@@ -59,7 +59,7 @@ const PERMISSION_LABELS = {
 	'buildconfigs.view': 'View build configs, history, templates and data files',
 	'buildconfigs.git-pull': 'Git pull the build configs directory',
 	'datafiles.edit': 'Replace data files (rebuilds the sites that use them)',
-	'buildconfigs.manage': 'Create build configs and add data files to them',
+	'buildconfigs.manage': 'Create build configs, add data files to them, and write custom templates',
 	'app.access': 'Other everyday use of StencilBox',
 }
 

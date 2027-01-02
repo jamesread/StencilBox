@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/jamesread/StencilBox/internal/buildinfo"
+	"github.com/jamesread/StencilBox/internal/cli"
 	"github.com/jamesread/StencilBox/internal/config"
 	"github.com/jamesread/StencilBox/internal/httpserver"
 	log "github.com/sirupsen/logrus"
@@ -19,6 +20,10 @@ func setupLogging() {
 }
 
 func main() {
+	if code, handled := cli.Run(os.Args[1:], os.Stdout, os.Stderr); handled {
+		os.Exit(code)
+	}
+
 	configDir := flag.String("configdir", "", "directory containing config.yaml and optional buildconfigs/")
 	flag.Parse()
 

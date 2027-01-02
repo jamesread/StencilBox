@@ -25,9 +25,14 @@ func sha256Hex(b []byte) string {
 }
 
 // dataFilePath resolves a data file the way builds and the watcher do: relative to the
-// directory of the build config that names it. Only files a build config names are reachable.
-func dataFilePath(bc *buildconfigs.BuildConfig, datafilePath string) string {
-	return filepath.Join(filepath.Dir(bc.Path), datafilePath)
+// directory of the build config that names it, or inside one of its repos. Only files a build
+// config names are reachable.
+func dataFilePath(bc *buildconfigs.BuildConfig, datafilePath string) (string, error) {
+	absPath, err := buildconfigs.ResolveDatafile(bc, datafilePath)
+	if err != nil {
+		return "", connect.NewError(connect.CodeInvalidArgument, err)
+	}
+	return absPath, nil
 }
 
 func (c *ClientApi) lookupDataFile(buildConfigName, datafileName string) (string, error) {
@@ -39,7 +44,7 @@ func (c *ClientApi) lookupDataFile(buildConfigName, datafileName string) (string
 	if !found {
 		return "", connect.NewError(connect.CodeNotFound, fmt.Errorf("data file %s not found in build config %s", datafileName, buildConfigName))
 	}
-	return dataFilePath(bc, datafile), nil
+	return dataFilePath(bc, datafile)
 }
 
 func (c *ClientApi) GetDataFile(ctx context.Context, req *connect.Request[pb.GetDataFileRequest]) (*connect.Response[pb.GetDataFileResponse], error) {
@@ -99,6 +104,9 @@ func (c *ClientApi) writableDataFilePath(buildConfigName, datafileName string) (
 	if err != nil {
 		return "", err
 	}
+	if err = refuseRepoDataFile(c.buildConfigs[buildConfigName], datafileName); err != nil {
+		return "", err
+	}
 	if !buildconfigs.InsideDir(filepath.Dir(c.buildConfigs[buildConfigName].Path), absPath) {
 		return "", connect.NewError(connect.CodePermissionDenied,
 			errors.New("this data file is outside the build configs directory, so it can only be changed on disk"))
@@ -106,17 +114,29 @@ func (c *ClientApi) writableDataFilePath(buildConfigName, datafileName string) (
 	return absPath, nil
 }
 
-// checkExpectedSHA refuses a write when the file changed since the caller read it.
+// refuseRepoDataFile refuses to write a data file that comes from a repo: the next build pulls
+// the repo, which would lose the write, or fail on it.
+func refuseRepoDataFile(bc *buildconfigs.BuildConfig, datafileName string) error {
+	repo := buildconfigs.DatafileRepo(bc, bc.Datafiles[datafileName])
+	if repo == "" {
+		return nil
+	}
+	return connect.NewError(connect.CodeFailedPrecondition,
+		fmt.Errorf("data file %s comes from repo %s; change it there, and rebuild to pull it", datafileName, repo))
+}
+
+// checkExpectedSHA refuses a write when the file (a data file or template file) changed since
+// the caller read it.
 func checkExpectedSHA(absPath, expected string) error {
 	if expected == "" {
 		return nil
 	}
 	current, err := os.ReadFile(absPath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to read data file: %w", err))
+		return connect.NewError(connect.CodeInternal, fmt.Errorf("failed to read file: %w", err))
 	}
 	if sha256Hex(current) != expected {
-		return connect.NewError(connect.CodeFailedPrecondition, errors.New("the data file has changed since it was read; get it again and reapply your change"))
+		return connect.NewError(connect.CodeFailedPrecondition, errors.New("the file has changed since it was read; get it again and reapply your change"))
 	}
 	return nil
 }
@@ -147,7 +167,7 @@ func (c *ClientApi) configsUsingFile(absPath string) []string {
 
 func usesDataFile(bc *buildconfigs.BuildConfig, absPath string) bool {
 	for _, datafile := range bc.Datafiles {
-		if dataFilePath(bc, datafile) == absPath {
+		if p, err := dataFilePath(bc, datafile); err == nil && p == absPath {
 			return true
 		}
 	}

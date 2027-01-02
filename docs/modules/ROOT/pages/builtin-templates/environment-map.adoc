@@ -1,0 +1,124 @@
+= Environment Map
+
+The environment map template draws your infrastructure as boxes nested inside each other: sites, cloud providers, hosts, the runtimes and hypervisors on them, VMs, clusters, and every container, pod and service. The page can be panned and zoomed, and it has a search box, a details panel for any box, optional lines for traffic between services, and a second view that groups every workload by domain, such as the part of the business it serves.
+
+Like every StencilBox template, it only draws what the data file says. Keep the data file up to date yourself, by hand or with a script that reads your hosts and clusters, and push it with the xref:config/api.adoc[API] if you like.
+
+== Example Build Config
+
+[source,yaml]
+.buildconfigs/environment-map.yaml
+----
+name: Environment map
+
+outputdir: environment-map
+
+template: environment-map
+
+datafiles:
+  map: data/environment-map.yaml
+----
+
+The data file must be named `map`. A full example, `data/environment-map.yaml`, is in the config skeleton that new installs start with.
+
+== Datafile structure
+
+[source,yaml]
+.buildconfigs/data/environment-map.yaml
+----
+title: Example Corp runs on two servers and a cloud VM
+subtitle: A hypervisor in the office carries the VMs and the cluster.
+figures:
+  - value: 3
+    label: hosts
+
+domains:
+  - name: Shop
+    tagline: Everything customers see.
+  - name: Infrastructure
+    tagline: Network, storage, monitoring and backups.
+
+links:
+  - from: edge-proxy
+    to: storefront
+    label: HTTPS
+
+sites:
+  - type: site
+    name: Head office
+    children:
+      - type: host
+        name: hv-01
+        sub: Hypervisor
+        info:
+          Address: 192.0.2.10
+        children:
+          - type: env
+            name: Containers
+            children:
+              - type: item
+                name: wiki
+                domain: Internal tools
+----
+
+=== Top level
+
+|===
+| Field | Does
+
+| `title`, `subtitle` | The heading. The subtitle is followed by a short hint on how to use the page.
+| `pageTitle` | The browser tab title. "Environment map" when left out.
+| `snapshot` | Shown at the bottom, eg where and when the data came from.
+| `figures` | Headline numbers: a list of `value` and `label`.
+| `domains` | The cards of the domain view, in order: a list of `name` and `tagline`.
+| `defaultDomain` | The domain of items that do not name one. "Infrastructure" when left out.
+| `origins` | Kinds of platform item that get their own colour and a legend entry: a list of `id`, `label`, `color` (`blue`, `orange`, `green`, `pink`, `purple` or `red`) and `about`, shown as "Defined by" in the details panel.
+| `defaultOrigin` | "Defined by" text for pods that do not name an origin.
+| `links` | Lines between items: a list of `from`, `to` and `label`. `name@namespace` picks one of several items with the same name.
+| `sites` | The boxes, outermost first.
+|===
+
+=== Boxes and items
+
+Every node under `sites` needs a `type` and a `name`. Types, from the outside in:
+
+* `site`: a place, such as an office or "Cloud"
+* `prov`: a cloud provider or account
+* `host`: a physical or cloud server
+* `env`: what runs on a host, such as system services, a container runtime, a hypervisor or a cluster
+* `vm`: a virtual machine
+* `ns`: a namespace or any small group
+* `item`: one container, pod or service
+* `group`: draws no box; it only lays out its children
+
+Boxes can also have:
+
+|===
+| Field | Does
+
+| `sub` | Small text after the name, eg "2 vCPU · 4 GiB".
+| `kind` | Shown as a label in the details panel.
+| `info` | Details for the details panel, as a map. Keys are shown in alphabetical order.
+| `off` | Marks something that is switched off. It can be hidden with the Powered off toggle, and items inside it do not count as running.
+| `platform` | Hidden unless the Platform toggle is on.
+| `groupAs` | In the domain view, items inside this box are grouped under this label, eg `Kubernetes` on a cluster, in place of their host and VM.
+| `column` | Stack the children in a column.
+| `layout` | On a `group`: `row`, `column` or `grid`.
+| `class` | Extra classes: `node` draws a fixed-width box, `workers` a wide two-column one.
+| `children` | The nodes inside.
+|===
+
+Items can also have `sub`, `kind`, `info`, `off` and `platform`, and:
+
+|===
+| Field | Does
+
+| `style` | `container` (the default), `pod` or `service`, each in its own colour.
+| `domain` | The domain the item belongs to in the domain view.
+| `namespace` | Shown in the details panel, and used by `name@namespace` in links.
+| `origin` | The `id` of one of the `origins`.
+|===
+
+== Using the page
+
+Drag to pan, scroll or pinch to zoom, and click any box or item for its details. Double-click zooms to a box. Search looks through names, namespaces, domains and details in the current view; press Enter to jump to the first match. The Platform, Powered off and Traffic links toggles are remembered in the browser. Add `#domains` to the address to open the domain view.

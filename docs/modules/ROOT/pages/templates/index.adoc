@@ -21,6 +21,8 @@ Then set `template: my-template` in a build config. New templates are picked up 
 
 A custom template with the same name as a built-in template takes priority over it, so you can also copy a built-in template into the custom templates directory and adapt it.
 
+Custom templates can also be written over the API or MCP with `PutTemplateFile` / `stencilbox_put_template_file`; see xref:config/api.adoc#_manage_custom_templates[API and MCP].
+
 The custom templates directory can be changed with the `STENCILBOX_TEMPLATES_DIR` environment variable. When StencilBox is started with `-configdir`, `<configdir>/templates` is also searched.
 
 To share additional files such as stylesheets or scripts between sites, keep them in a Git repository and reference it from your build config. See xref:repos/index.adoc[Custom Repos] for more information.
@@ -42,7 +44,11 @@ layers:
 
 Templates are Go `text/template`s, so values from data files are written into the page exactly as they are. Pass them through `html` (`{{ .title | html }}`), and links through `safeURL` as well (`{{ .url | safeURL | html }}`), so a data file cannot add HTML or scripts to the page. This matters most when other people can edit data files through the web UI, API or MCP.
 
-The template functions StencilBox adds (`where`, `dueLabel`, `formatDateTime`, `safeURL` and others) are listed on the xref:builtin-templates/status-dashboard.adoc#_template_functions[Status Dashboard] page.
+== Missing keys
+
+A key that is missing from a data file, or set to null, renders as empty text, so `{{ .subtitle }}` and `{{ .site.owner.name }}` print nothing rather than `<no value>` when the data file leaves them out. Comparing a missing key is false, so `{{ if eq .type "item" }}` works without first checking that `type` is there.
+
+Every function, variable and escaping rule is listed in the xref:templates/reference.adoc[Template Reference].
 
 == Built-in template variables
 
@@ -65,5 +71,5 @@ When you add a repo in your build config, StencilBox will look for "hooks" when 
 
 The following hooks are available:
 
-* `{{head}}` - Inserts content into the `<head>` section of the HTML document. This is useful for adding custom stylesheets or meta tags.
-* `{{body}}` - Inserts content immediately after the opening `<body>` tag. This is useful for adding elements that should appear at the very top of the page.
+* `{{ .hooks.head }}` - Inserts content into the `<head>` section of the HTML document. This is useful for adding custom stylesheets or meta tags.
+* `{{ .hooks.body }}` - Inserts content immediately after the opening `<body>` tag. This is useful for adding elements that should appear at the very top of the page.

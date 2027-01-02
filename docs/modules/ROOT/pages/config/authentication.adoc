@@ -41,7 +41,7 @@ If you are locked out, start StencilBox once with `STENCILBOX_RESET_ADMIN_PASSWO
 
 Access is group based:
 
-* A *permission* allows one kind of action, such as `users.create` or `rbac.manage`. The build permissions are `buildconfigs.view` (build configs, history, templates and data files), `builds.run` (start builds and clear caches), `datafiles.edit` (replace data files, see xref:config/api.adoc[API and MCP]), `buildconfigs.manage` (create build configs and add data files; superusers only by default) and `buildconfigs.git-pull`. `app.access` covers the rest of everyday use.
+* A *permission* allows one kind of action, such as `users.create` or `rbac.manage`. The build permissions are `buildconfigs.view` (build configs, history, templates and data files), `builds.run` (start builds and clear caches), `datafiles.edit` (replace data files, see xref:config/api.adoc[API and MCP]), `buildconfigs.manage` (create build configs, add data files and write custom templates; superusers only by default) and `buildconfigs.git-pull`. `app.access` covers the rest of everyday use.
 * A *role* is a set of permissions.
 * A *group* has roles. Users get every permission from every role of every group they are in.
 

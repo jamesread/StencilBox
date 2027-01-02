@@ -89,3 +89,44 @@ func TestGetAndUpdateDataFile(t *testing.T) {
 	_, err = c.UpdateDataFile(ctx, keyed(&pb.UpdateDataFileRequest{BuildConfigName: "homepage", DatafileName: "links", Content: "a: 1"}))
 	require.NoError(t, err)
 }
+
+func TestUpdateDataFileRefusesRepoDataFiles(t *testing.T) {
+	newClient, api := newIamTestClient(t)
+	ctx := context.Background()
+
+	dir := t.TempDir()
+	repoFile := filepath.Join(dir, "repos", "site-data", "links.yaml")
+	require.NoError(t, os.MkdirAll(filepath.Dir(repoFile), 0o750))
+	require.NoError(t, os.WriteFile(repoFile, []byte("links: []\n"), 0o600))
+
+	api.buildConfigs = map[string]*buildconfigs.BuildConfig{
+		"homepage": {
+			Name:  "homepage",
+			Path:  filepath.Join(dir, "homepage.yaml"),
+			Repos: []buildconfigs.GitRepo{{URL: "https://example.com/site-data.git"}},
+			Datafiles: map[string]string{
+				"links": "repo:site-data/links.yaml",
+				"plain": "repos/site-data/links.yaml",
+			},
+		},
+	}
+
+	admin := newClient()
+	require.True(t, login(t, admin, iam.DefaultAdminUsername, iam.DefaultAdminPassword))
+
+	got, err := admin.GetDataFile(ctx, connect.NewRequest(&pb.GetDataFileRequest{BuildConfigName: "homepage", DatafileName: "links"}))
+	require.NoError(t, err)
+	assert.Equal(t, "links: []\n", got.Msg.GetContent(), "repo data files can be read")
+
+	for _, name := range []string{"links", "plain"} {
+		_, err = admin.UpdateDataFile(ctx, connect.NewRequest(&pb.UpdateDataFileRequest{
+			BuildConfigName: "homepage", DatafileName: name, Content: "links:\n  - name: GitHub\n",
+		}))
+		require.Equal(t, connect.CodeFailedPrecondition, connect.CodeOf(err), name)
+		assert.Contains(t, err.Error(), "comes from repo site-data", name)
+	}
+
+	onDisk, err := os.ReadFile(repoFile)
+	require.NoError(t, err)
+	assert.Equal(t, "links: []\n", string(onDisk), "the repo's copy is left alone")
+}

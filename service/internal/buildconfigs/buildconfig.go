@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/jamesread/StencilBox/internal/config"
+	"github.com/jamesread/StencilBox/internal/execlog"
 	"github.com/jamesread/golure/pkg/dirs"
 	"github.com/jamesread/golure/pkg/git"
 	log "github.com/sirupsen/logrus"
@@ -96,10 +97,15 @@ func GitPull() error {
 		GitUrl:   remoteURL,
 		LocalDir: dir,
 		Timeout:  60.0,
-		Log:      true,
 	}
 
-	logPullResult(git.CloneOrPull(req), remoteURL, dir)
+	res := git.CloneOrPull(req)
+	cmd := execlog.Command{Step: "config-git-pull", Command: "git checkout/fetch/pull (in " + dir + ")"}
+	if err := execlog.Check(cmd, res.ExecResult); err != nil {
+		return err
+	}
+
+	logPullResult(res, remoteURL, dir)
 
 	return nil
 }

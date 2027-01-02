@@ -14,6 +14,7 @@ import (
 
 	"github.com/jamesread/StencilBox/internal/buildconfigs"
 	"github.com/jamesread/StencilBox/internal/buildinfo"
+	"github.com/jamesread/StencilBox/internal/execlog"
 	"github.com/jamesread/StencilBox/internal/scraper"
 	"github.com/jamesread/golure/pkg/dirs"
 	"github.com/jamesread/golure/pkg/easyexec"
@@ -84,10 +85,10 @@ func (r *buildRun) execute() {
 	steps := []func() bool{
 		r.prepareDirs,
 		r.loadTemplate,
+		r.cloneRepositories,
 		r.loadDatafiles,
 		r.processLinks,
 		r.openOutputFile,
-		r.cloneRepositories,
 		r.renderTemplate,
 		r.copyLayerFiles,
 		r.runViteBuild,
@@ -155,7 +156,7 @@ func (r *buildRun) loadTemplate() bool {
 
 	indexPath := filepath.Join(templateDir.Path, "index.html")
 
-	r.tmpl, err = getNewTemplater(r.tempOutputDir).ParseFiles(indexPath)
+	r.tmpl, err = parseTemplateFiles(r.tempOutputDir, indexPath)
 	if err != nil {
 		return r.fail("Failed to parse template: " + err.Error())
 	}
@@ -167,7 +168,7 @@ func (r *buildRun) loadDatafiles() bool {
 	for name, path := range r.BuildConfig.Datafiles {
 		log.Infof("Adding datafile %v with path %v", name, path)
 
-		dat, err := readDatafile(path, filepath.Dir(r.BuildConfig.Path))
+		dat, err := readDatafile(r.BuildConfig, path)
 		if err != nil {
 			return r.fail("Error reading datafile " + name + ": " + err.Error())
 		}
@@ -179,7 +180,11 @@ func (r *buildRun) loadDatafiles() bool {
 		r.TemplateData[name] = dat
 	}
 
-	log.Infof("Datafiles loaded: %+v", r.TemplateData)
+	log.WithFields(log.Fields{
+		"buildConfig": r.BuildConfig.Name,
+		"datafiles":   summarizeTemplateData(r.TemplateData),
+	}).Info("Datafiles loaded")
+	log.Debugf("Datafiles loaded: %+v", r.TemplateData)
 
 	return r.running()
 }
@@ -220,6 +225,8 @@ func (r *buildRun) openOutputFile() bool {
 	return true
 }
 
+// cloneRepositories clones or pulls the build config's repos. It runs before loadDatafiles, so
+// "repo:" data files are read from the commit just pulled.
 func (r *buildRun) cloneRepositories() bool {
 	r.repoStorageDir = getRepoStorageDir(r.BuildConfig)
 	cloneRepos(r.BuildContext, r.repoStorageDir)
@@ -228,23 +235,30 @@ func (r *buildRun) cloneRepositories() bool {
 }
 
 func (r *buildRun) addTemplateGlobals() {
-	cfg := r.BuildConfig
+	addTemplateGlobals(r.TemplateData, r.BuildConfig, buildRepoHooks(r.BuildConfig, r.UpdateChannel))
+}
 
-	r.TemplateData["hooks"] = buildRepoHooks(cfg, r.UpdateChannel)
-	r.TemplateData["buildconfig"] = cfg
+// addTemplateGlobals adds the values every template receives besides its data files.
+func addTemplateGlobals(data map[string]any, cfg *buildconfigs.BuildConfig, hooks *map[string]string) {
+	data["hooks"] = hooks
+	data["buildconfig"] = cfg
 
 	// Add build date/time and StencilBox version to template data
 	buildTime := time.Now()
-	r.TemplateData["buildDate"] = buildTime.Format(time.RFC3339)
-	r.TemplateData["buildDateFormatted"] = buildTime.Format("January 2, 2006 at 3:04 PM MST")
-	r.TemplateData["version"] = buildinfo.Version
-	r.TemplateData["webuiUrl"] = webuiBuildConfigURL(WebuiUrlBase(), cfg.Name)
+	data["buildDate"] = buildTime.Format(time.RFC3339)
+	data["buildDateFormatted"] = buildTime.Format("January 2, 2006 at 3:04 PM MST")
+	data["version"] = buildinfo.Version
+	data["webuiUrl"] = webuiBuildConfigURL(WebuiUrlBase(), cfg.Name)
 }
 
 func (r *buildRun) renderTemplate() bool {
 	r.addTemplateGlobals()
 
-	log.Infof("Template data: %+v", r.TemplateData)
+	log.WithFields(log.Fields{
+		"buildConfig":  r.BuildConfig.Name,
+		"templateData": summarizeTemplateData(r.TemplateData),
+	}).Info("Rendering template")
+	log.Debugf("Template data: %+v", r.TemplateData)
 
 	if err := r.tmpl.Execute(r.outfile, r.TemplateData); err != nil {
 		return r.fail("Error executing template: " + err.Error())
@@ -338,7 +352,7 @@ func getHookData(hookName string, repo *buildconfigs.GitRepo, cfg *buildconfigs.
 }
 
 func getRepoStorageDir(cfg *buildconfigs.BuildConfig) string {
-	repoStorageDir := filepath.Join(filepath.Dir(cfg.Path), "repos")
+	repoStorageDir := buildconfigs.RepoStorageDir(cfg)
 
 	// Check if the directory exists
 	if _, err := os.Stat(repoStorageDir); os.IsNotExist(err) {
@@ -370,21 +384,33 @@ func runVite(bctx *BuildContext, temporaryOutputDir string, finalOutputDir strin
 		return
 	}
 
-	req := &easyexec.ExecRequest{
+	req := viteRequest(temporaryOutputDir, finalOutputDir, remainingSubprocessSeconds(bctx.Ctx))
+	res := easyexec.ExecWithRequest(req)
+	log.WithFields(log.Fields{"buildConfig": bctx.BuildConfig.Name, "step": "vite"}).Debugf("Vite output:\n%s", res.Output)
+
+	if err := execlog.Check(buildCommand(bctx, "vite", req), res); err != nil {
+		bctx.UpdateChannel <- fmt.Sprintf("Vite output:\n%s", res.Output)
+		failBuild(bctx.BuildStatus, bctx.UpdateChannel, "Vite build failed: "+err.Error())
+		return
+	}
+
+	bctx.UpdateChannel <- "Vite build completed successfully"
+}
+
+func viteRequest(temporaryOutputDir, finalOutputDir string, timeout float64) *easyexec.ExecRequest {
+	return &easyexec.ExecRequest{
 		Executable:       "vite",
 		Args:             []string{"build", "--outDir", finalOutputDir, "--base", "./"},
 		WorkingDirectory: temporaryOutputDir,
-		Log:              true,
-		Timeout:          remainingSubprocessSeconds(bctx.Ctx),
+		Timeout:          timeout,
 	}
+}
 
-	res := easyexec.ExecWithRequest(req)
-
-	if res.ExitCode != 0 {
-		bctx.UpdateChannel <- fmt.Sprintf("Vite output:\n%s", res.Output)
-		failBuild(bctx.BuildStatus, bctx.UpdateChannel, fmt.Sprintf("Vite build failed with exit code %d", res.ExitCode))
-	} else {
-		bctx.UpdateChannel <- "Vite build completed successfully"
+func buildCommand(bctx *BuildContext, step string, req *easyexec.ExecRequest) execlog.Command {
+	return execlog.Command{
+		BuildConfig: bctx.BuildConfig.Name,
+		Step:        step,
+		Command:     execlog.CommandLine(req.Executable, req.Args),
 	}
 }
 
@@ -481,6 +507,8 @@ func remainingSubprocessSeconds(ctx context.Context) float64 {
 	return s
 }
 
+// cloneRepos clones or pulls each repo of the build config. A repo that fails is reported and
+// logged with its context; the build goes on with whatever copy of the repo is already on disk.
 func cloneRepos(bctx *BuildContext, outputDir string) {
 	for _, repo := range bctx.BuildConfig.Repos {
 		if abortBuild(bctx.Ctx, bctx.BuildStatus, bctx.UpdateChannel) {
@@ -488,11 +516,16 @@ func cloneRepos(bctx *BuildContext, outputDir string) {
 		}
 		bctx.UpdateChannel <- fmt.Sprintf("Cloning repo %s", repo.URL)
 
-		cloneRepo(bctx.Ctx, repo, outputDir)
+		if err := cloneRepo(bctx.Ctx, bctx.BuildConfig.Name, repo, outputDir); err != nil {
+			bctx.UpdateChannel <- "Warning: " + err.Error()
+		}
 	}
 }
 
-func cloneRepo(ctx context.Context, repo buildconfigs.GitRepo, outputDir string) {
+// defaultRepoBranch is the branch golure's git.CloneOrPull checks out when none is given.
+const defaultRepoBranch = "main"
+
+func cloneRepo(ctx context.Context, buildConfigName string, repo buildconfigs.GitRepo, outputDir string) error {
 	repoTimeout := math.Max(repo.Timeout, 60.0)
 	if rem := remainingSubprocessSeconds(ctx); rem < repoTimeout {
 		repoTimeout = rem
@@ -505,15 +538,39 @@ func cloneRepo(ctx context.Context, repo buildconfigs.GitRepo, outputDir string)
 		GitUrl:   repo.URL,
 		LocalDir: outputDir,
 		Timeout:  repo.Timeout,
-		Log:      true,
+		Branch:   defaultRepoBranch,
 	}
 
 	res := git.CloneOrPull(req)
+
+	if err := execlog.Check(gitCommand(buildConfigName, req, res), res.ExecResult); err != nil {
+		return err
+	}
 
 	if res.WasCloned {
 		log.Infof("Cloned repo %s to %s", repo.URL, outputDir)
 	} else {
 		log.Infof("Pulled repo %s in %s", repo.URL, outputDir)
+	}
+
+	return nil
+}
+
+// gitCommand describes the git command CloneOrPull ran last. A pull runs checkout, then fetch
+// when needed, then pull, and reports only the result of the last one that ran.
+func gitCommand(buildConfigName string, req *git.CloneOrPullRequest, res *git.CloneOrPullResult) execlog.Command {
+	if res.WasCloned {
+		return execlog.Command{
+			BuildConfig: buildConfigName,
+			Step:        "git-clone",
+			Command:     execlog.CommandLine("git", []string{"clone", "-b", req.Branch, req.GitUrl}) + " (in " + req.LocalDir + ")",
+		}
+	}
+
+	return execlog.Command{
+		BuildConfig: buildConfigName,
+		Step:        "git-pull",
+		Command:     "git checkout/fetch/pull " + req.Branch + " (in " + filepath.Join(req.LocalDir, res.RepoName) + ")",
 	}
 }
 
@@ -798,8 +855,11 @@ func findExistingIconFile(iconsDir, baseName string) string {
 	return ""
 }
 
-func readDatafile(path string, buildconfigPath string) (any, error) {
-	path = filepath.Join(buildconfigPath, path)
+func readDatafile(cfg *buildconfigs.BuildConfig, datafile string) (any, error) {
+	path, err := buildconfigs.ResolveDatafile(cfg, datafile)
+	if err != nil {
+		return nil, err
+	}
 
 	content, err := os.ReadFile(path)
 

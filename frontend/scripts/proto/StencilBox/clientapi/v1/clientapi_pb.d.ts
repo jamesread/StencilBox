@@ -978,6 +978,149 @@ export declare type CreateDataFileResponse = Message<"StencilBox.clientapi.v1.Cr
 export declare const CreateDataFileResponseSchema: GenMessage<CreateDataFileResponse>;
 
 /**
+ * GetTemplateFile reads one file of a template, built-in or custom. When a custom template
+ * shadows a built-in one, the custom template's file is read, as builds would.
+ *
+ * @generated from message StencilBox.clientapi.v1.GetTemplateFileRequest
+ */
+export declare type GetTemplateFileRequest = Message<"StencilBox.clientapi.v1.GetTemplateFileRequest"> & {
+  /**
+   * @generated from field: string template_name = 1;
+   */
+  templateName: string;
+
+  /**
+   * Path relative to the template's directory, eg "index.html" or "metadata.yaml".
+   *
+   * @generated from field: string file_path = 2;
+   */
+  filePath: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.GetTemplateFileRequest.
+ * Use `create(GetTemplateFileRequestSchema)` to create a new message.
+ */
+export declare const GetTemplateFileRequestSchema: GenMessage<GetTemplateFileRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.GetTemplateFileResponse
+ */
+export declare type GetTemplateFileResponse = Message<"StencilBox.clientapi.v1.GetTemplateFileResponse"> & {
+  /**
+   * @generated from field: string template_name = 1;
+   */
+  templateName: string;
+
+  /**
+   * @generated from field: string file_path = 2;
+   */
+  filePath: string;
+
+  /**
+   * @generated from field: string content = 3;
+   */
+  content: string;
+
+  /**
+   * SHA-256 of content (hex). Pass it to PutTemplateFile as expected_sha256 to avoid
+   * overwriting someone else's change.
+   *
+   * @generated from field: string sha256 = 4;
+   */
+  sha256: string;
+
+  /**
+   * "custom" or "built-in".
+   *
+   * @generated from field: string source = 5;
+   */
+  source: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.GetTemplateFileResponse.
+ * Use `create(GetTemplateFileResponseSchema)` to create a new message.
+ */
+export declare const GetTemplateFileResponseSchema: GenMessage<GetTemplateFileResponse>;
+
+/**
+ * PutTemplateFile creates or replaces a file of a custom template, in the custom templates
+ * directory. The template's directory is created if needed. Every build config that uses the
+ * template is rebuilt.
+ *
+ * @generated from message StencilBox.clientapi.v1.PutTemplateFileRequest
+ */
+export declare type PutTemplateFileRequest = Message<"StencilBox.clientapi.v1.PutTemplateFileRequest"> & {
+  /**
+   * Lower case letters, digits and dashes, starting with a letter or digit, at most 63
+   * characters. A custom template with a built-in template's name takes priority over it.
+   *
+   * @generated from field: string template_name = 1;
+   */
+  templateName: string;
+
+  /**
+   * Path relative to the template's directory, eg "index.html". No hidden files, no "..".
+   *
+   * @generated from field: string file_path = 2;
+   */
+  filePath: string;
+
+  /**
+   * @generated from field: string content = 3;
+   */
+  content: string;
+
+  /**
+   * Optional. When set, the write is refused unless the custom template's file still has this
+   * hash (the hash of empty content when the file does not exist yet).
+   *
+   * @generated from field: string expected_sha256 = 4;
+   */
+  expectedSha256: string;
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.PutTemplateFileRequest.
+ * Use `create(PutTemplateFileRequestSchema)` to create a new message.
+ */
+export declare const PutTemplateFileRequestSchema: GenMessage<PutTemplateFileRequest>;
+
+/**
+ * @generated from message StencilBox.clientapi.v1.PutTemplateFileResponse
+ */
+export declare type PutTemplateFileResponse = Message<"StencilBox.clientapi.v1.PutTemplateFileResponse"> & {
+  /**
+   * @generated from field: string template_name = 1;
+   */
+  templateName: string;
+
+  /**
+   * @generated from field: string file_path = 2;
+   */
+  filePath: string;
+
+  /**
+   * @generated from field: string sha256 = 3;
+   */
+  sha256: string;
+
+  /**
+   * Build configs that use this template, now being rebuilt in the background.
+   *
+   * @generated from field: repeated string rebuilding_build_configs = 4;
+   */
+  rebuildingBuildConfigs: string[];
+};
+
+/**
+ * Describes the message StencilBox.clientapi.v1.PutTemplateFileResponse.
+ * Use `create(PutTemplateFileResponseSchema)` to create a new message.
+ */
+export declare const PutTemplateFileResponseSchema: GenMessage<PutTemplateFileResponse>;
+
+/**
  * @generated from message StencilBox.clientapi.v1.ClearBuildCacheRequest
  */
 export declare type ClearBuildCacheRequest = Message<"StencilBox.clientapi.v1.ClearBuildCacheRequest"> & {
@@ -2656,6 +2799,22 @@ export declare const StencilBoxApiService: GenService<{
     methodKind: "unary";
     input: typeof CreateDataFileRequestSchema;
     output: typeof CreateDataFileResponseSchema;
+  },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.GetTemplateFile
+   */
+  getTemplateFile: {
+    methodKind: "unary";
+    input: typeof GetTemplateFileRequestSchema;
+    output: typeof GetTemplateFileResponseSchema;
+  },
+  /**
+   * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.PutTemplateFile
+   */
+  putTemplateFile: {
+    methodKind: "unary";
+    input: typeof PutTemplateFileRequestSchema;
+    output: typeof PutTemplateFileResponseSchema;
   },
   /**
    * @generated from rpc StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache

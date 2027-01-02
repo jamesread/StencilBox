@@ -2138,6 +2138,285 @@ func (x *CreateDataFileResponse) GetRebuildingBuildConfigs() []string {
 	return nil
 }
 
+// GetTemplateFile reads one file of a template, built-in or custom. When a custom template
+// shadows a built-in one, the custom template's file is read, as builds would.
+type GetTemplateFileRequest struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	TemplateName string                 `protobuf:"bytes,1,opt,name=template_name,json=templateName,proto3" json:"template_name,omitempty"`
+	// Path relative to the template's directory, eg "index.html" or "metadata.yaml".
+	FilePath      string `protobuf:"bytes,2,opt,name=file_path,json=filePath,proto3" json:"file_path,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTemplateFileRequest) Reset() {
+	*x = GetTemplateFileRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTemplateFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTemplateFileRequest) ProtoMessage() {}
+
+func (x *GetTemplateFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTemplateFileRequest.ProtoReflect.Descriptor instead.
+func (*GetTemplateFileRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GetTemplateFileRequest) GetTemplateName() string {
+	if x != nil {
+		return x.TemplateName
+	}
+	return ""
+}
+
+func (x *GetTemplateFileRequest) GetFilePath() string {
+	if x != nil {
+		return x.FilePath
+	}
+	return ""
+}
+
+type GetTemplateFileResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	TemplateName string                 `protobuf:"bytes,1,opt,name=template_name,json=templateName,proto3" json:"template_name,omitempty"`
+	FilePath     string                 `protobuf:"bytes,2,opt,name=file_path,json=filePath,proto3" json:"file_path,omitempty"`
+	Content      string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	// SHA-256 of content (hex). Pass it to PutTemplateFile as expected_sha256 to avoid
+	// overwriting someone else's change.
+	Sha256 string `protobuf:"bytes,4,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	// "custom" or "built-in".
+	Source        string `protobuf:"bytes,5,opt,name=source,proto3" json:"source,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetTemplateFileResponse) Reset() {
+	*x = GetTemplateFileResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetTemplateFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetTemplateFileResponse) ProtoMessage() {}
+
+func (x *GetTemplateFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetTemplateFileResponse.ProtoReflect.Descriptor instead.
+func (*GetTemplateFileResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *GetTemplateFileResponse) GetTemplateName() string {
+	if x != nil {
+		return x.TemplateName
+	}
+	return ""
+}
+
+func (x *GetTemplateFileResponse) GetFilePath() string {
+	if x != nil {
+		return x.FilePath
+	}
+	return ""
+}
+
+func (x *GetTemplateFileResponse) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *GetTemplateFileResponse) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *GetTemplateFileResponse) GetSource() string {
+	if x != nil {
+		return x.Source
+	}
+	return ""
+}
+
+// PutTemplateFile creates or replaces a file of a custom template, in the custom templates
+// directory. The template's directory is created if needed. Every build config that uses the
+// template is rebuilt.
+type PutTemplateFileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Lower case letters, digits and dashes, starting with a letter or digit, at most 63
+	// characters. A custom template with a built-in template's name takes priority over it.
+	TemplateName string `protobuf:"bytes,1,opt,name=template_name,json=templateName,proto3" json:"template_name,omitempty"`
+	// Path relative to the template's directory, eg "index.html". No hidden files, no "..".
+	FilePath string `protobuf:"bytes,2,opt,name=file_path,json=filePath,proto3" json:"file_path,omitempty"`
+	Content  string `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	// Optional. When set, the write is refused unless the custom template's file still has this
+	// hash (the hash of empty content when the file does not exist yet).
+	ExpectedSha256 string `protobuf:"bytes,4,opt,name=expected_sha256,json=expectedSha256,proto3" json:"expected_sha256,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PutTemplateFileRequest) Reset() {
+	*x = PutTemplateFileRequest{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutTemplateFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutTemplateFileRequest) ProtoMessage() {}
+
+func (x *PutTemplateFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutTemplateFileRequest.ProtoReflect.Descriptor instead.
+func (*PutTemplateFileRequest) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *PutTemplateFileRequest) GetTemplateName() string {
+	if x != nil {
+		return x.TemplateName
+	}
+	return ""
+}
+
+func (x *PutTemplateFileRequest) GetFilePath() string {
+	if x != nil {
+		return x.FilePath
+	}
+	return ""
+}
+
+func (x *PutTemplateFileRequest) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *PutTemplateFileRequest) GetExpectedSha256() string {
+	if x != nil {
+		return x.ExpectedSha256
+	}
+	return ""
+}
+
+type PutTemplateFileResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	TemplateName string                 `protobuf:"bytes,1,opt,name=template_name,json=templateName,proto3" json:"template_name,omitempty"`
+	FilePath     string                 `protobuf:"bytes,2,opt,name=file_path,json=filePath,proto3" json:"file_path,omitempty"`
+	Sha256       string                 `protobuf:"bytes,3,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	// Build configs that use this template, now being rebuilt in the background.
+	RebuildingBuildConfigs []string `protobuf:"bytes,4,rep,name=rebuilding_build_configs,json=rebuildingBuildConfigs,proto3" json:"rebuilding_build_configs,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *PutTemplateFileResponse) Reset() {
+	*x = PutTemplateFileResponse{}
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutTemplateFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutTemplateFileResponse) ProtoMessage() {}
+
+func (x *PutTemplateFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutTemplateFileResponse.ProtoReflect.Descriptor instead.
+func (*PutTemplateFileResponse) Descriptor() ([]byte, []int) {
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *PutTemplateFileResponse) GetTemplateName() string {
+	if x != nil {
+		return x.TemplateName
+	}
+	return ""
+}
+
+func (x *PutTemplateFileResponse) GetFilePath() string {
+	if x != nil {
+		return x.FilePath
+	}
+	return ""
+}
+
+func (x *PutTemplateFileResponse) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+func (x *PutTemplateFileResponse) GetRebuildingBuildConfigs() []string {
+	if x != nil {
+		return x.RebuildingBuildConfigs
+	}
+	return nil
+}
+
 type ClearBuildCacheRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ConfigName    string                 `protobuf:"bytes,1,opt,name=config_name,json=configName,proto3" json:"config_name,omitempty"`
@@ -2147,7 +2426,7 @@ type ClearBuildCacheRequest struct {
 
 func (x *ClearBuildCacheRequest) Reset() {
 	*x = ClearBuildCacheRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[35]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2159,7 +2438,7 @@ func (x *ClearBuildCacheRequest) String() string {
 func (*ClearBuildCacheRequest) ProtoMessage() {}
 
 func (x *ClearBuildCacheRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[35]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2172,7 +2451,7 @@ func (x *ClearBuildCacheRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearBuildCacheRequest.ProtoReflect.Descriptor instead.
 func (*ClearBuildCacheRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{35}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ClearBuildCacheRequest) GetConfigName() string {
@@ -2193,7 +2472,7 @@ type ClearBuildCacheResponse struct {
 
 func (x *ClearBuildCacheResponse) Reset() {
 	*x = ClearBuildCacheResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[36]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2205,7 +2484,7 @@ func (x *ClearBuildCacheResponse) String() string {
 func (*ClearBuildCacheResponse) ProtoMessage() {}
 
 func (x *ClearBuildCacheResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[36]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2218,7 +2497,7 @@ func (x *ClearBuildCacheResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClearBuildCacheResponse.ProtoReflect.Descriptor instead.
 func (*ClearBuildCacheResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{36}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ClearBuildCacheResponse) GetSuccess() bool {
@@ -2252,7 +2531,7 @@ type LoginWithUsernameAndPasswordRequest struct {
 
 func (x *LoginWithUsernameAndPasswordRequest) Reset() {
 	*x = LoginWithUsernameAndPasswordRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[37]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2264,7 +2543,7 @@ func (x *LoginWithUsernameAndPasswordRequest) String() string {
 func (*LoginWithUsernameAndPasswordRequest) ProtoMessage() {}
 
 func (x *LoginWithUsernameAndPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[37]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2277,7 +2556,7 @@ func (x *LoginWithUsernameAndPasswordRequest) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use LoginWithUsernameAndPasswordRequest.ProtoReflect.Descriptor instead.
 func (*LoginWithUsernameAndPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{37}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *LoginWithUsernameAndPasswordRequest) GetUsername() string {
@@ -2304,7 +2583,7 @@ type LoginWithUsernameAndPasswordResponse struct {
 
 func (x *LoginWithUsernameAndPasswordResponse) Reset() {
 	*x = LoginWithUsernameAndPasswordResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[38]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2316,7 +2595,7 @@ func (x *LoginWithUsernameAndPasswordResponse) String() string {
 func (*LoginWithUsernameAndPasswordResponse) ProtoMessage() {}
 
 func (x *LoginWithUsernameAndPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[38]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2329,7 +2608,7 @@ func (x *LoginWithUsernameAndPasswordResponse) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use LoginWithUsernameAndPasswordResponse.ProtoReflect.Descriptor instead.
 func (*LoginWithUsernameAndPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{38}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *LoginWithUsernameAndPasswordResponse) GetSuccess() bool {
@@ -2354,7 +2633,7 @@ type LogoutRequest struct {
 
 func (x *LogoutRequest) Reset() {
 	*x = LogoutRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[39]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2366,7 +2645,7 @@ func (x *LogoutRequest) String() string {
 func (*LogoutRequest) ProtoMessage() {}
 
 func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[39]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2379,7 +2658,7 @@ func (x *LogoutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutRequest.ProtoReflect.Descriptor instead.
 func (*LogoutRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{39}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{43}
 }
 
 type LogoutResponse struct {
@@ -2391,7 +2670,7 @@ type LogoutResponse struct {
 
 func (x *LogoutResponse) Reset() {
 	*x = LogoutResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[40]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2403,7 +2682,7 @@ func (x *LogoutResponse) String() string {
 func (*LogoutResponse) ProtoMessage() {}
 
 func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[40]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2416,7 +2695,7 @@ func (x *LogoutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LogoutResponse.ProtoReflect.Descriptor instead.
 func (*LogoutResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{40}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *LogoutResponse) GetSuccess() bool {
@@ -2436,7 +2715,7 @@ type ChangePasswordRequest struct {
 
 func (x *ChangePasswordRequest) Reset() {
 	*x = ChangePasswordRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[41]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2448,7 +2727,7 @@ func (x *ChangePasswordRequest) String() string {
 func (*ChangePasswordRequest) ProtoMessage() {}
 
 func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[41]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2461,7 +2740,7 @@ func (x *ChangePasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangePasswordRequest.ProtoReflect.Descriptor instead.
 func (*ChangePasswordRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{41}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *ChangePasswordRequest) GetCurrentPassword() string {
@@ -2488,7 +2767,7 @@ type ChangePasswordResponse struct {
 
 func (x *ChangePasswordResponse) Reset() {
 	*x = ChangePasswordResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[42]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2500,7 +2779,7 @@ func (x *ChangePasswordResponse) String() string {
 func (*ChangePasswordResponse) ProtoMessage() {}
 
 func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[42]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2513,7 +2792,7 @@ func (x *ChangePasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangePasswordResponse.ProtoReflect.Descriptor instead.
 func (*ChangePasswordResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{42}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *ChangePasswordResponse) GetSuccess() bool {
@@ -2543,7 +2822,7 @@ type IamUser struct {
 
 func (x *IamUser) Reset() {
 	*x = IamUser{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[43]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2555,7 +2834,7 @@ func (x *IamUser) String() string {
 func (*IamUser) ProtoMessage() {}
 
 func (x *IamUser) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[43]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2568,7 +2847,7 @@ func (x *IamUser) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IamUser.ProtoReflect.Descriptor instead.
 func (*IamUser) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{43}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *IamUser) GetId() int32 {
@@ -2614,7 +2893,7 @@ type GetUsersRequest struct {
 
 func (x *GetUsersRequest) Reset() {
 	*x = GetUsersRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[44]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2626,7 +2905,7 @@ func (x *GetUsersRequest) String() string {
 func (*GetUsersRequest) ProtoMessage() {}
 
 func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[44]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2639,7 +2918,7 @@ func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersRequest.ProtoReflect.Descriptor instead.
 func (*GetUsersRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{44}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{48}
 }
 
 type GetUsersResponse struct {
@@ -2651,7 +2930,7 @@ type GetUsersResponse struct {
 
 func (x *GetUsersResponse) Reset() {
 	*x = GetUsersResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[45]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2663,7 +2942,7 @@ func (x *GetUsersResponse) String() string {
 func (*GetUsersResponse) ProtoMessage() {}
 
 func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[45]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2676,7 +2955,7 @@ func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersResponse.ProtoReflect.Descriptor instead.
 func (*GetUsersResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{45}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *GetUsersResponse) GetUsers() []*IamUser {
@@ -2695,7 +2974,7 @@ type GetUserRequest struct {
 
 func (x *GetUserRequest) Reset() {
 	*x = GetUserRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[46]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2707,7 +2986,7 @@ func (x *GetUserRequest) String() string {
 func (*GetUserRequest) ProtoMessage() {}
 
 func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[46]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2720,7 +2999,7 @@ func (x *GetUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserRequest.ProtoReflect.Descriptor instead.
 func (*GetUserRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{46}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *GetUserRequest) GetUserId() int32 {
@@ -2739,7 +3018,7 @@ type GetUserResponse struct {
 
 func (x *GetUserResponse) Reset() {
 	*x = GetUserResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[47]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2751,7 +3030,7 @@ func (x *GetUserResponse) String() string {
 func (*GetUserResponse) ProtoMessage() {}
 
 func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[47]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2764,7 +3043,7 @@ func (x *GetUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserResponse.ProtoReflect.Descriptor instead.
 func (*GetUserResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{47}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *GetUserResponse) GetUser() *IamUser {
@@ -2785,7 +3064,7 @@ type CreateUserRequest struct {
 
 func (x *CreateUserRequest) Reset() {
 	*x = CreateUserRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[48]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2797,7 +3076,7 @@ func (x *CreateUserRequest) String() string {
 func (*CreateUserRequest) ProtoMessage() {}
 
 func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[48]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2810,7 +3089,7 @@ func (x *CreateUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserRequest.ProtoReflect.Descriptor instead.
 func (*CreateUserRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{48}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *CreateUserRequest) GetUsername() string {
@@ -2836,7 +3115,7 @@ type CreateUserResponse struct {
 
 func (x *CreateUserResponse) Reset() {
 	*x = CreateUserResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[49]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2848,7 +3127,7 @@ func (x *CreateUserResponse) String() string {
 func (*CreateUserResponse) ProtoMessage() {}
 
 func (x *CreateUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[49]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2861,7 +3140,7 @@ func (x *CreateUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserResponse.ProtoReflect.Descriptor instead.
 func (*CreateUserResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{49}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *CreateUserResponse) GetUser() *IamUser {
@@ -2880,7 +3159,7 @@ type DeleteUserRequest struct {
 
 func (x *DeleteUserRequest) Reset() {
 	*x = DeleteUserRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[50]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2892,7 +3171,7 @@ func (x *DeleteUserRequest) String() string {
 func (*DeleteUserRequest) ProtoMessage() {}
 
 func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[50]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2905,7 +3184,7 @@ func (x *DeleteUserRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{50}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *DeleteUserRequest) GetUserId() int32 {
@@ -2924,7 +3203,7 @@ type DeleteUserResponse struct {
 
 func (x *DeleteUserResponse) Reset() {
 	*x = DeleteUserResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[51]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2936,7 +3215,7 @@ func (x *DeleteUserResponse) String() string {
 func (*DeleteUserResponse) ProtoMessage() {}
 
 func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[51]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2949,7 +3228,7 @@ func (x *DeleteUserResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserResponse.ProtoReflect.Descriptor instead.
 func (*DeleteUserResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{51}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *DeleteUserResponse) GetSuccess() bool {
@@ -2969,7 +3248,7 @@ type ResetUserPasswordRequest struct {
 
 func (x *ResetUserPasswordRequest) Reset() {
 	*x = ResetUserPasswordRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[52]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2981,7 +3260,7 @@ func (x *ResetUserPasswordRequest) String() string {
 func (*ResetUserPasswordRequest) ProtoMessage() {}
 
 func (x *ResetUserPasswordRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[52]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2994,7 +3273,7 @@ func (x *ResetUserPasswordRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetUserPasswordRequest.ProtoReflect.Descriptor instead.
 func (*ResetUserPasswordRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{52}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ResetUserPasswordRequest) GetUserId() int32 {
@@ -3021,7 +3300,7 @@ type ResetUserPasswordResponse struct {
 
 func (x *ResetUserPasswordResponse) Reset() {
 	*x = ResetUserPasswordResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[53]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3033,7 +3312,7 @@ func (x *ResetUserPasswordResponse) String() string {
 func (*ResetUserPasswordResponse) ProtoMessage() {}
 
 func (x *ResetUserPasswordResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[53]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3046,7 +3325,7 @@ func (x *ResetUserPasswordResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResetUserPasswordResponse.ProtoReflect.Descriptor instead.
 func (*ResetUserPasswordResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{53}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ResetUserPasswordResponse) GetSuccess() bool {
@@ -3074,7 +3353,7 @@ type PermissionAuditRow struct {
 
 func (x *PermissionAuditRow) Reset() {
 	*x = PermissionAuditRow{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[54]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3086,7 +3365,7 @@ func (x *PermissionAuditRow) String() string {
 func (*PermissionAuditRow) ProtoMessage() {}
 
 func (x *PermissionAuditRow) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[54]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3099,7 +3378,7 @@ func (x *PermissionAuditRow) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PermissionAuditRow.ProtoReflect.Descriptor instead.
 func (*PermissionAuditRow) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{54}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *PermissionAuditRow) GetPermission() string {
@@ -3133,7 +3412,7 @@ type GetUserAccessRequest struct {
 
 func (x *GetUserAccessRequest) Reset() {
 	*x = GetUserAccessRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[55]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3145,7 +3424,7 @@ func (x *GetUserAccessRequest) String() string {
 func (*GetUserAccessRequest) ProtoMessage() {}
 
 func (x *GetUserAccessRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[55]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3158,7 +3437,7 @@ func (x *GetUserAccessRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserAccessRequest.ProtoReflect.Descriptor instead.
 func (*GetUserAccessRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{55}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *GetUserAccessRequest) GetUserId() int32 {
@@ -3181,7 +3460,7 @@ type GetUserAccessResponse struct {
 
 func (x *GetUserAccessResponse) Reset() {
 	*x = GetUserAccessResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[56]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3193,7 +3472,7 @@ func (x *GetUserAccessResponse) String() string {
 func (*GetUserAccessResponse) ProtoMessage() {}
 
 func (x *GetUserAccessResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[56]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3206,7 +3485,7 @@ func (x *GetUserAccessResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserAccessResponse.ProtoReflect.Descriptor instead.
 func (*GetUserAccessResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{56}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *GetUserAccessResponse) GetGroupIds() []int32 {
@@ -3254,7 +3533,7 @@ type SetUserGroupsRequest struct {
 
 func (x *SetUserGroupsRequest) Reset() {
 	*x = SetUserGroupsRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[57]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3266,7 +3545,7 @@ func (x *SetUserGroupsRequest) String() string {
 func (*SetUserGroupsRequest) ProtoMessage() {}
 
 func (x *SetUserGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[57]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3279,7 +3558,7 @@ func (x *SetUserGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupsRequest.ProtoReflect.Descriptor instead.
 func (*SetUserGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{57}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *SetUserGroupsRequest) GetUserId() int32 {
@@ -3305,7 +3584,7 @@ type SetUserGroupsResponse struct {
 
 func (x *SetUserGroupsResponse) Reset() {
 	*x = SetUserGroupsResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[58]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3317,7 +3596,7 @@ func (x *SetUserGroupsResponse) String() string {
 func (*SetUserGroupsResponse) ProtoMessage() {}
 
 func (x *SetUserGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[58]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3330,7 +3609,7 @@ func (x *SetUserGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupsResponse.ProtoReflect.Descriptor instead.
 func (*SetUserGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{58}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *SetUserGroupsResponse) GetSuccess() bool {
@@ -3348,7 +3627,7 @@ type GetMyPermissionsAuditRequest struct {
 
 func (x *GetMyPermissionsAuditRequest) Reset() {
 	*x = GetMyPermissionsAuditRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[59]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3360,7 +3639,7 @@ func (x *GetMyPermissionsAuditRequest) String() string {
 func (*GetMyPermissionsAuditRequest) ProtoMessage() {}
 
 func (x *GetMyPermissionsAuditRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[59]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3373,7 +3652,7 @@ func (x *GetMyPermissionsAuditRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPermissionsAuditRequest.ProtoReflect.Descriptor instead.
 func (*GetMyPermissionsAuditRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{59}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{63}
 }
 
 type GetMyPermissionsAuditResponse struct {
@@ -3388,7 +3667,7 @@ type GetMyPermissionsAuditResponse struct {
 
 func (x *GetMyPermissionsAuditResponse) Reset() {
 	*x = GetMyPermissionsAuditResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[60]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3400,7 +3679,7 @@ func (x *GetMyPermissionsAuditResponse) String() string {
 func (*GetMyPermissionsAuditResponse) ProtoMessage() {}
 
 func (x *GetMyPermissionsAuditResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[60]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3413,7 +3692,7 @@ func (x *GetMyPermissionsAuditResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMyPermissionsAuditResponse.ProtoReflect.Descriptor instead.
 func (*GetMyPermissionsAuditResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{60}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *GetMyPermissionsAuditResponse) GetGroupNames() []string {
@@ -3455,7 +3734,7 @@ type UserGroup struct {
 
 func (x *UserGroup) Reset() {
 	*x = UserGroup{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[61]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3467,7 +3746,7 @@ func (x *UserGroup) String() string {
 func (*UserGroup) ProtoMessage() {}
 
 func (x *UserGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[61]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3480,7 +3759,7 @@ func (x *UserGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserGroup.ProtoReflect.Descriptor instead.
 func (*UserGroup) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{61}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *UserGroup) GetId() int32 {
@@ -3512,7 +3791,7 @@ type ListUserGroupsRequest struct {
 
 func (x *ListUserGroupsRequest) Reset() {
 	*x = ListUserGroupsRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[62]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3524,7 +3803,7 @@ func (x *ListUserGroupsRequest) String() string {
 func (*ListUserGroupsRequest) ProtoMessage() {}
 
 func (x *ListUserGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[62]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3537,7 +3816,7 @@ func (x *ListUserGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserGroupsRequest.ProtoReflect.Descriptor instead.
 func (*ListUserGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{62}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{66}
 }
 
 type ListUserGroupsResponse struct {
@@ -3549,7 +3828,7 @@ type ListUserGroupsResponse struct {
 
 func (x *ListUserGroupsResponse) Reset() {
 	*x = ListUserGroupsResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[63]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3561,7 +3840,7 @@ func (x *ListUserGroupsResponse) String() string {
 func (*ListUserGroupsResponse) ProtoMessage() {}
 
 func (x *ListUserGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[63]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3574,7 +3853,7 @@ func (x *ListUserGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListUserGroupsResponse.ProtoReflect.Descriptor instead.
 func (*ListUserGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{63}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *ListUserGroupsResponse) GetGroups() []*UserGroup {
@@ -3593,7 +3872,7 @@ type CreateUserGroupRequest struct {
 
 func (x *CreateUserGroupRequest) Reset() {
 	*x = CreateUserGroupRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[64]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3605,7 +3884,7 @@ func (x *CreateUserGroupRequest) String() string {
 func (*CreateUserGroupRequest) ProtoMessage() {}
 
 func (x *CreateUserGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[64]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3618,7 +3897,7 @@ func (x *CreateUserGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserGroupRequest.ProtoReflect.Descriptor instead.
 func (*CreateUserGroupRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{64}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *CreateUserGroupRequest) GetName() string {
@@ -3637,7 +3916,7 @@ type CreateUserGroupResponse struct {
 
 func (x *CreateUserGroupResponse) Reset() {
 	*x = CreateUserGroupResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[65]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3649,7 +3928,7 @@ func (x *CreateUserGroupResponse) String() string {
 func (*CreateUserGroupResponse) ProtoMessage() {}
 
 func (x *CreateUserGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[65]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3662,7 +3941,7 @@ func (x *CreateUserGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateUserGroupResponse.ProtoReflect.Descriptor instead.
 func (*CreateUserGroupResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{65}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *CreateUserGroupResponse) GetGroup() *UserGroup {
@@ -3681,7 +3960,7 @@ type DeleteUserGroupRequest struct {
 
 func (x *DeleteUserGroupRequest) Reset() {
 	*x = DeleteUserGroupRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[66]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3693,7 +3972,7 @@ func (x *DeleteUserGroupRequest) String() string {
 func (*DeleteUserGroupRequest) ProtoMessage() {}
 
 func (x *DeleteUserGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[66]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3706,7 +3985,7 @@ func (x *DeleteUserGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserGroupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteUserGroupRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{66}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *DeleteUserGroupRequest) GetGroupId() int32 {
@@ -3725,7 +4004,7 @@ type DeleteUserGroupResponse struct {
 
 func (x *DeleteUserGroupResponse) Reset() {
 	*x = DeleteUserGroupResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[67]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3737,7 +4016,7 @@ func (x *DeleteUserGroupResponse) String() string {
 func (*DeleteUserGroupResponse) ProtoMessage() {}
 
 func (x *DeleteUserGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[67]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3750,7 +4029,7 @@ func (x *DeleteUserGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteUserGroupResponse.ProtoReflect.Descriptor instead.
 func (*DeleteUserGroupResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{67}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *DeleteUserGroupResponse) GetSuccess() bool {
@@ -3769,7 +4048,7 @@ type GetUserGroupMembersRequest struct {
 
 func (x *GetUserGroupMembersRequest) Reset() {
 	*x = GetUserGroupMembersRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[68]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3781,7 +4060,7 @@ func (x *GetUserGroupMembersRequest) String() string {
 func (*GetUserGroupMembersRequest) ProtoMessage() {}
 
 func (x *GetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[68]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3794,7 +4073,7 @@ func (x *GetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupMembersRequest.ProtoReflect.Descriptor instead.
 func (*GetUserGroupMembersRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{68}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *GetUserGroupMembersRequest) GetGroupId() int32 {
@@ -3813,7 +4092,7 @@ type GetUserGroupMembersResponse struct {
 
 func (x *GetUserGroupMembersResponse) Reset() {
 	*x = GetUserGroupMembersResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[69]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3825,7 +4104,7 @@ func (x *GetUserGroupMembersResponse) String() string {
 func (*GetUserGroupMembersResponse) ProtoMessage() {}
 
 func (x *GetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[69]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3838,7 +4117,7 @@ func (x *GetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupMembersResponse.ProtoReflect.Descriptor instead.
 func (*GetUserGroupMembersResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{69}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *GetUserGroupMembersResponse) GetUserIds() []int32 {
@@ -3858,7 +4137,7 @@ type SetUserGroupMembersRequest struct {
 
 func (x *SetUserGroupMembersRequest) Reset() {
 	*x = SetUserGroupMembersRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[70]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3870,7 +4149,7 @@ func (x *SetUserGroupMembersRequest) String() string {
 func (*SetUserGroupMembersRequest) ProtoMessage() {}
 
 func (x *SetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[70]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3883,7 +4162,7 @@ func (x *SetUserGroupMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupMembersRequest.ProtoReflect.Descriptor instead.
 func (*SetUserGroupMembersRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{70}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *SetUserGroupMembersRequest) GetGroupId() int32 {
@@ -3909,7 +4188,7 @@ type SetUserGroupMembersResponse struct {
 
 func (x *SetUserGroupMembersResponse) Reset() {
 	*x = SetUserGroupMembersResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[71]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3921,7 +4200,7 @@ func (x *SetUserGroupMembersResponse) String() string {
 func (*SetUserGroupMembersResponse) ProtoMessage() {}
 
 func (x *SetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[71]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3934,7 +4213,7 @@ func (x *SetUserGroupMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupMembersResponse.ProtoReflect.Descriptor instead.
 func (*SetUserGroupMembersResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{71}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *SetUserGroupMembersResponse) GetSuccess() bool {
@@ -3955,7 +4234,7 @@ type RbacPermission struct {
 
 func (x *RbacPermission) Reset() {
 	*x = RbacPermission{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[72]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3967,7 +4246,7 @@ func (x *RbacPermission) String() string {
 func (*RbacPermission) ProtoMessage() {}
 
 func (x *RbacPermission) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[72]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3980,7 +4259,7 @@ func (x *RbacPermission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RbacPermission.ProtoReflect.Descriptor instead.
 func (*RbacPermission) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{72}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *RbacPermission) GetId() int32 {
@@ -4018,7 +4297,7 @@ type RbacRole struct {
 
 func (x *RbacRole) Reset() {
 	*x = RbacRole{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[73]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4030,7 +4309,7 @@ func (x *RbacRole) String() string {
 func (*RbacRole) ProtoMessage() {}
 
 func (x *RbacRole) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[73]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4043,7 +4322,7 @@ func (x *RbacRole) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RbacRole.ProtoReflect.Descriptor instead.
 func (*RbacRole) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{73}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *RbacRole) GetId() int32 {
@@ -4096,7 +4375,7 @@ type ListRbacPermissionsRequest struct {
 
 func (x *ListRbacPermissionsRequest) Reset() {
 	*x = ListRbacPermissionsRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[74]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4108,7 +4387,7 @@ func (x *ListRbacPermissionsRequest) String() string {
 func (*ListRbacPermissionsRequest) ProtoMessage() {}
 
 func (x *ListRbacPermissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[74]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4121,7 +4400,7 @@ func (x *ListRbacPermissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacPermissionsRequest.ProtoReflect.Descriptor instead.
 func (*ListRbacPermissionsRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{74}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{78}
 }
 
 type ListRbacPermissionsResponse struct {
@@ -4133,7 +4412,7 @@ type ListRbacPermissionsResponse struct {
 
 func (x *ListRbacPermissionsResponse) Reset() {
 	*x = ListRbacPermissionsResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[75]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4145,7 +4424,7 @@ func (x *ListRbacPermissionsResponse) String() string {
 func (*ListRbacPermissionsResponse) ProtoMessage() {}
 
 func (x *ListRbacPermissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[75]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4158,7 +4437,7 @@ func (x *ListRbacPermissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacPermissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListRbacPermissionsResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{75}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *ListRbacPermissionsResponse) GetPermissions() []*RbacPermission {
@@ -4176,7 +4455,7 @@ type ListRbacRolesRequest struct {
 
 func (x *ListRbacRolesRequest) Reset() {
 	*x = ListRbacRolesRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[76]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4188,7 +4467,7 @@ func (x *ListRbacRolesRequest) String() string {
 func (*ListRbacRolesRequest) ProtoMessage() {}
 
 func (x *ListRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[76]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4201,7 +4480,7 @@ func (x *ListRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*ListRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{76}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{80}
 }
 
 type ListRbacRolesResponse struct {
@@ -4213,7 +4492,7 @@ type ListRbacRolesResponse struct {
 
 func (x *ListRbacRolesResponse) Reset() {
 	*x = ListRbacRolesResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[77]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4225,7 +4504,7 @@ func (x *ListRbacRolesResponse) String() string {
 func (*ListRbacRolesResponse) ProtoMessage() {}
 
 func (x *ListRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[77]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4238,7 +4517,7 @@ func (x *ListRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*ListRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{77}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *ListRbacRolesResponse) GetRoles() []*RbacRole {
@@ -4259,7 +4538,7 @@ type CreateRbacRoleRequest struct {
 
 func (x *CreateRbacRoleRequest) Reset() {
 	*x = CreateRbacRoleRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[78]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4271,7 +4550,7 @@ func (x *CreateRbacRoleRequest) String() string {
 func (*CreateRbacRoleRequest) ProtoMessage() {}
 
 func (x *CreateRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[78]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4284,7 +4563,7 @@ func (x *CreateRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*CreateRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{78}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *CreateRbacRoleRequest) GetName() string {
@@ -4317,7 +4596,7 @@ type CreateRbacRoleResponse struct {
 
 func (x *CreateRbacRoleResponse) Reset() {
 	*x = CreateRbacRoleResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[79]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4329,7 +4608,7 @@ func (x *CreateRbacRoleResponse) String() string {
 func (*CreateRbacRoleResponse) ProtoMessage() {}
 
 func (x *CreateRbacRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[79]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4342,7 +4621,7 @@ func (x *CreateRbacRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRbacRoleResponse.ProtoReflect.Descriptor instead.
 func (*CreateRbacRoleResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{79}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *CreateRbacRoleResponse) GetRole() *RbacRole {
@@ -4364,7 +4643,7 @@ type UpdateRbacRoleRequest struct {
 
 func (x *UpdateRbacRoleRequest) Reset() {
 	*x = UpdateRbacRoleRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[80]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4376,7 +4655,7 @@ func (x *UpdateRbacRoleRequest) String() string {
 func (*UpdateRbacRoleRequest) ProtoMessage() {}
 
 func (x *UpdateRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[80]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4389,7 +4668,7 @@ func (x *UpdateRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*UpdateRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{80}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *UpdateRbacRoleRequest) GetRoleId() int32 {
@@ -4429,7 +4708,7 @@ type UpdateRbacRoleResponse struct {
 
 func (x *UpdateRbacRoleResponse) Reset() {
 	*x = UpdateRbacRoleResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[81]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4441,7 +4720,7 @@ func (x *UpdateRbacRoleResponse) String() string {
 func (*UpdateRbacRoleResponse) ProtoMessage() {}
 
 func (x *UpdateRbacRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[81]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4454,7 +4733,7 @@ func (x *UpdateRbacRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRbacRoleResponse.ProtoReflect.Descriptor instead.
 func (*UpdateRbacRoleResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{81}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *UpdateRbacRoleResponse) GetRole() *RbacRole {
@@ -4473,7 +4752,7 @@ type DeleteRbacRoleRequest struct {
 
 func (x *DeleteRbacRoleRequest) Reset() {
 	*x = DeleteRbacRoleRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[82]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4485,7 +4764,7 @@ func (x *DeleteRbacRoleRequest) String() string {
 func (*DeleteRbacRoleRequest) ProtoMessage() {}
 
 func (x *DeleteRbacRoleRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[82]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4498,7 +4777,7 @@ func (x *DeleteRbacRoleRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRbacRoleRequest.ProtoReflect.Descriptor instead.
 func (*DeleteRbacRoleRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{82}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *DeleteRbacRoleRequest) GetRoleId() int32 {
@@ -4517,7 +4796,7 @@ type DeleteRbacRoleResponse struct {
 
 func (x *DeleteRbacRoleResponse) Reset() {
 	*x = DeleteRbacRoleResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[83]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4529,7 +4808,7 @@ func (x *DeleteRbacRoleResponse) String() string {
 func (*DeleteRbacRoleResponse) ProtoMessage() {}
 
 func (x *DeleteRbacRoleResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[83]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4542,7 +4821,7 @@ func (x *DeleteRbacRoleResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteRbacRoleResponse.ProtoReflect.Descriptor instead.
 func (*DeleteRbacRoleResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{83}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *DeleteRbacRoleResponse) GetSuccess() bool {
@@ -4561,7 +4840,7 @@ type GetUserGroupRbacRolesRequest struct {
 
 func (x *GetUserGroupRbacRolesRequest) Reset() {
 	*x = GetUserGroupRbacRolesRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[84]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4573,7 +4852,7 @@ func (x *GetUserGroupRbacRolesRequest) String() string {
 func (*GetUserGroupRbacRolesRequest) ProtoMessage() {}
 
 func (x *GetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[84]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4586,7 +4865,7 @@ func (x *GetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*GetUserGroupRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{84}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *GetUserGroupRbacRolesRequest) GetGroupId() int32 {
@@ -4605,7 +4884,7 @@ type GetUserGroupRbacRolesResponse struct {
 
 func (x *GetUserGroupRbacRolesResponse) Reset() {
 	*x = GetUserGroupRbacRolesResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[85]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4617,7 +4896,7 @@ func (x *GetUserGroupRbacRolesResponse) String() string {
 func (*GetUserGroupRbacRolesResponse) ProtoMessage() {}
 
 func (x *GetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[85]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4630,7 +4909,7 @@ func (x *GetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUserGroupRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*GetUserGroupRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{85}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *GetUserGroupRbacRolesResponse) GetRoleIds() []int32 {
@@ -4650,7 +4929,7 @@ type SetUserGroupRbacRolesRequest struct {
 
 func (x *SetUserGroupRbacRolesRequest) Reset() {
 	*x = SetUserGroupRbacRolesRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[86]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4662,7 +4941,7 @@ func (x *SetUserGroupRbacRolesRequest) String() string {
 func (*SetUserGroupRbacRolesRequest) ProtoMessage() {}
 
 func (x *SetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[86]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4675,7 +4954,7 @@ func (x *SetUserGroupRbacRolesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupRbacRolesRequest.ProtoReflect.Descriptor instead.
 func (*SetUserGroupRbacRolesRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{86}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *SetUserGroupRbacRolesRequest) GetGroupId() int32 {
@@ -4701,7 +4980,7 @@ type SetUserGroupRbacRolesResponse struct {
 
 func (x *SetUserGroupRbacRolesResponse) Reset() {
 	*x = SetUserGroupRbacRolesResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[87]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4713,7 +4992,7 @@ func (x *SetUserGroupRbacRolesResponse) String() string {
 func (*SetUserGroupRbacRolesResponse) ProtoMessage() {}
 
 func (x *SetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[87]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4726,7 +5005,7 @@ func (x *SetUserGroupRbacRolesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetUserGroupRbacRolesResponse.ProtoReflect.Descriptor instead.
 func (*SetUserGroupRbacRolesResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{87}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *SetUserGroupRbacRolesResponse) GetSuccess() bool {
@@ -4745,7 +5024,7 @@ type GetRbacRoleGroupsRequest struct {
 
 func (x *GetRbacRoleGroupsRequest) Reset() {
 	*x = GetRbacRoleGroupsRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[88]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4757,7 +5036,7 @@ func (x *GetRbacRoleGroupsRequest) String() string {
 func (*GetRbacRoleGroupsRequest) ProtoMessage() {}
 
 func (x *GetRbacRoleGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[88]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4770,7 +5049,7 @@ func (x *GetRbacRoleGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleGroupsRequest.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{88}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *GetRbacRoleGroupsRequest) GetRoleId() int32 {
@@ -4789,7 +5068,7 @@ type GetRbacRoleGroupsResponse struct {
 
 func (x *GetRbacRoleGroupsResponse) Reset() {
 	*x = GetRbacRoleGroupsResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[89]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4801,7 +5080,7 @@ func (x *GetRbacRoleGroupsResponse) String() string {
 func (*GetRbacRoleGroupsResponse) ProtoMessage() {}
 
 func (x *GetRbacRoleGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[89]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4814,7 +5093,7 @@ func (x *GetRbacRoleGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRbacRoleGroupsResponse.ProtoReflect.Descriptor instead.
 func (*GetRbacRoleGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{89}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *GetRbacRoleGroupsResponse) GetGroupNames() []string {
@@ -4839,7 +5118,7 @@ type ApiKey struct {
 
 func (x *ApiKey) Reset() {
 	*x = ApiKey{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[90]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4851,7 +5130,7 @@ func (x *ApiKey) String() string {
 func (*ApiKey) ProtoMessage() {}
 
 func (x *ApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[90]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4864,7 +5143,7 @@ func (x *ApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKey.ProtoReflect.Descriptor instead.
 func (*ApiKey) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{90}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *ApiKey) GetId() int32 {
@@ -4924,7 +5203,7 @@ type ApiKeyScope struct {
 
 func (x *ApiKeyScope) Reset() {
 	*x = ApiKeyScope{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[91]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4936,7 +5215,7 @@ func (x *ApiKeyScope) String() string {
 func (*ApiKeyScope) ProtoMessage() {}
 
 func (x *ApiKeyScope) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[91]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4949,7 +5228,7 @@ func (x *ApiKeyScope) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKeyScope.ProtoReflect.Descriptor instead.
 func (*ApiKeyScope) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{91}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *ApiKeyScope) GetRestrictPermissions() bool {
@@ -4988,7 +5267,7 @@ type ListApiKeysRequest struct {
 
 func (x *ListApiKeysRequest) Reset() {
 	*x = ListApiKeysRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[92]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5000,7 +5279,7 @@ func (x *ListApiKeysRequest) String() string {
 func (*ListApiKeysRequest) ProtoMessage() {}
 
 func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[92]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5013,7 +5292,7 @@ func (x *ListApiKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListApiKeysRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{92}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{96}
 }
 
 type ListApiKeysResponse struct {
@@ -5025,7 +5304,7 @@ type ListApiKeysResponse struct {
 
 func (x *ListApiKeysResponse) Reset() {
 	*x = ListApiKeysResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[93]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5037,7 +5316,7 @@ func (x *ListApiKeysResponse) String() string {
 func (*ListApiKeysResponse) ProtoMessage() {}
 
 func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[93]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5050,7 +5329,7 @@ func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListApiKeysResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{93}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListApiKeysResponse) GetApiKeys() []*ApiKey {
@@ -5070,7 +5349,7 @@ type CreateApiKeyRequest struct {
 
 func (x *CreateApiKeyRequest) Reset() {
 	*x = CreateApiKeyRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[94]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5082,7 +5361,7 @@ func (x *CreateApiKeyRequest) String() string {
 func (*CreateApiKeyRequest) ProtoMessage() {}
 
 func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[94]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5095,7 +5374,7 @@ func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{94}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *CreateApiKeyRequest) GetName() string {
@@ -5123,7 +5402,7 @@ type CreateApiKeyResponse struct {
 
 func (x *CreateApiKeyResponse) Reset() {
 	*x = CreateApiKeyResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[95]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5135,7 +5414,7 @@ func (x *CreateApiKeyResponse) String() string {
 func (*CreateApiKeyResponse) ProtoMessage() {}
 
 func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[95]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5148,7 +5427,7 @@ func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{95}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *CreateApiKeyResponse) GetApiKey() *ApiKey {
@@ -5175,7 +5454,7 @@ type UpdateApiKeyRequest struct {
 
 func (x *UpdateApiKeyRequest) Reset() {
 	*x = UpdateApiKeyRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[96]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5187,7 +5466,7 @@ func (x *UpdateApiKeyRequest) String() string {
 func (*UpdateApiKeyRequest) ProtoMessage() {}
 
 func (x *UpdateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[96]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5200,7 +5479,7 @@ func (x *UpdateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{96}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *UpdateApiKeyRequest) GetApiKeyId() int32 {
@@ -5226,7 +5505,7 @@ type UpdateApiKeyResponse struct {
 
 func (x *UpdateApiKeyResponse) Reset() {
 	*x = UpdateApiKeyResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[97]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5238,7 +5517,7 @@ func (x *UpdateApiKeyResponse) String() string {
 func (*UpdateApiKeyResponse) ProtoMessage() {}
 
 func (x *UpdateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[97]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5251,7 +5530,7 @@ func (x *UpdateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*UpdateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{97}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *UpdateApiKeyResponse) GetApiKey() *ApiKey {
@@ -5270,7 +5549,7 @@ type DeleteApiKeyRequest struct {
 
 func (x *DeleteApiKeyRequest) Reset() {
 	*x = DeleteApiKeyRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[98]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5282,7 +5561,7 @@ func (x *DeleteApiKeyRequest) String() string {
 func (*DeleteApiKeyRequest) ProtoMessage() {}
 
 func (x *DeleteApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[98]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5295,7 +5574,7 @@ func (x *DeleteApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{98}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *DeleteApiKeyRequest) GetApiKeyId() int32 {
@@ -5314,7 +5593,7 @@ type DeleteApiKeyResponse struct {
 
 func (x *DeleteApiKeyResponse) Reset() {
 	*x = DeleteApiKeyResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[99]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5326,7 +5605,7 @@ func (x *DeleteApiKeyResponse) String() string {
 func (*DeleteApiKeyResponse) ProtoMessage() {}
 
 func (x *DeleteApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[99]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5339,7 +5618,7 @@ func (x *DeleteApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*DeleteApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{99}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *DeleteApiKeyResponse) GetSuccess() bool {
@@ -5360,7 +5639,7 @@ type SetDisplayNameRequest struct {
 
 func (x *SetDisplayNameRequest) Reset() {
 	*x = SetDisplayNameRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5372,7 +5651,7 @@ func (x *SetDisplayNameRequest) String() string {
 func (*SetDisplayNameRequest) ProtoMessage() {}
 
 func (x *SetDisplayNameRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[100]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5385,7 +5664,7 @@ func (x *SetDisplayNameRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDisplayNameRequest.ProtoReflect.Descriptor instead.
 func (*SetDisplayNameRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{100}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *SetDisplayNameRequest) GetDisplayName() string {
@@ -5405,7 +5684,7 @@ type SetDisplayNameResponse struct {
 
 func (x *SetDisplayNameResponse) Reset() {
 	*x = SetDisplayNameResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5417,7 +5696,7 @@ func (x *SetDisplayNameResponse) String() string {
 func (*SetDisplayNameResponse) ProtoMessage() {}
 
 func (x *SetDisplayNameResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[101]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5430,7 +5709,7 @@ func (x *SetDisplayNameResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDisplayNameResponse.ProtoReflect.Descriptor instead.
 func (*SetDisplayNameResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{101}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *SetDisplayNameResponse) GetDisplayName() string {
@@ -5466,7 +5745,7 @@ type HealthIssue struct {
 
 func (x *HealthIssue) Reset() {
 	*x = HealthIssue{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5478,7 +5757,7 @@ func (x *HealthIssue) String() string {
 func (*HealthIssue) ProtoMessage() {}
 
 func (x *HealthIssue) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[102]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5491,7 +5770,7 @@ func (x *HealthIssue) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthIssue.ProtoReflect.Descriptor instead.
 func (*HealthIssue) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{102}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *HealthIssue) GetId() int64 {
@@ -5601,7 +5880,7 @@ type HealthCheckStatus struct {
 
 func (x *HealthCheckStatus) Reset() {
 	*x = HealthCheckStatus{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5613,7 +5892,7 @@ func (x *HealthCheckStatus) String() string {
 func (*HealthCheckStatus) ProtoMessage() {}
 
 func (x *HealthCheckStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[103]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5626,7 +5905,7 @@ func (x *HealthCheckStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthCheckStatus.ProtoReflect.Descriptor instead.
 func (*HealthCheckStatus) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{103}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *HealthCheckStatus) GetCheckId() string {
@@ -5681,7 +5960,7 @@ type ListHealthIssuesRequest struct {
 
 func (x *ListHealthIssuesRequest) Reset() {
 	*x = ListHealthIssuesRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5693,7 +5972,7 @@ func (x *ListHealthIssuesRequest) String() string {
 func (*ListHealthIssuesRequest) ProtoMessage() {}
 
 func (x *ListHealthIssuesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[104]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5706,7 +5985,7 @@ func (x *ListHealthIssuesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHealthIssuesRequest.ProtoReflect.Descriptor instead.
 func (*ListHealthIssuesRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{104}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *ListHealthIssuesRequest) GetIncludeResolved() bool {
@@ -5733,7 +6012,7 @@ type ListHealthIssuesResponse struct {
 
 func (x *ListHealthIssuesResponse) Reset() {
 	*x = ListHealthIssuesResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5745,7 +6024,7 @@ func (x *ListHealthIssuesResponse) String() string {
 func (*ListHealthIssuesResponse) ProtoMessage() {}
 
 func (x *ListHealthIssuesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[105]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5758,7 +6037,7 @@ func (x *ListHealthIssuesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHealthIssuesResponse.ProtoReflect.Descriptor instead.
 func (*ListHealthIssuesResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{105}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ListHealthIssuesResponse) GetIssues() []*HealthIssue {
@@ -5785,7 +6064,7 @@ type RunHealthChecksRequest struct {
 
 func (x *RunHealthChecksRequest) Reset() {
 	*x = RunHealthChecksRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[110]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5797,7 +6076,7 @@ func (x *RunHealthChecksRequest) String() string {
 func (*RunHealthChecksRequest) ProtoMessage() {}
 
 func (x *RunHealthChecksRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[106]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[110]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5810,7 +6089,7 @@ func (x *RunHealthChecksRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunHealthChecksRequest.ProtoReflect.Descriptor instead.
 func (*RunHealthChecksRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{106}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{110}
 }
 
 func (x *RunHealthChecksRequest) GetCheckId() string {
@@ -5829,7 +6108,7 @@ type RunHealthChecksResponse struct {
 
 func (x *RunHealthChecksResponse) Reset() {
 	*x = RunHealthChecksResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[111]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5841,7 +6120,7 @@ func (x *RunHealthChecksResponse) String() string {
 func (*RunHealthChecksResponse) ProtoMessage() {}
 
 func (x *RunHealthChecksResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[107]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[111]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5854,7 +6133,7 @@ func (x *RunHealthChecksResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunHealthChecksResponse.ProtoReflect.Descriptor instead.
 func (*RunHealthChecksResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{107}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{111}
 }
 
 func (x *RunHealthChecksResponse) GetChecks() []*HealthCheckStatus {
@@ -5875,7 +6154,7 @@ type AcknowledgeHealthIssueRequest struct {
 
 func (x *AcknowledgeHealthIssueRequest) Reset() {
 	*x = AcknowledgeHealthIssueRequest{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[112]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5887,7 +6166,7 @@ func (x *AcknowledgeHealthIssueRequest) String() string {
 func (*AcknowledgeHealthIssueRequest) ProtoMessage() {}
 
 func (x *AcknowledgeHealthIssueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[108]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[112]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5900,7 +6179,7 @@ func (x *AcknowledgeHealthIssueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcknowledgeHealthIssueRequest.ProtoReflect.Descriptor instead.
 func (*AcknowledgeHealthIssueRequest) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{108}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{112}
 }
 
 func (x *AcknowledgeHealthIssueRequest) GetId() int64 {
@@ -5925,7 +6204,7 @@ type AcknowledgeHealthIssueResponse struct {
 
 func (x *AcknowledgeHealthIssueResponse) Reset() {
 	*x = AcknowledgeHealthIssueResponse{}
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[113]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5937,7 +6216,7 @@ func (x *AcknowledgeHealthIssueResponse) String() string {
 func (*AcknowledgeHealthIssueResponse) ProtoMessage() {}
 
 func (x *AcknowledgeHealthIssueResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[109]
+	mi := &file_StencilBox_clientapi_v1_clientapi_proto_msgTypes[113]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5950,7 +6229,7 @@ func (x *AcknowledgeHealthIssueResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AcknowledgeHealthIssueResponse.ProtoReflect.Descriptor instead.
 func (*AcknowledgeHealthIssueResponse) Descriptor() ([]byte, []int) {
-	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{109}
+	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP(), []int{113}
 }
 
 var File_StencilBox_clientapi_v1_clientapi_proto protoreflect.FileDescriptor
@@ -6117,7 +6396,26 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x16CreateDataFileResponse\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x128\n" +
-	"\x18rebuilding_build_configs\x18\x03 \x03(\tR\x16rebuildingBuildConfigs\"9\n" +
+	"\x18rebuilding_build_configs\x18\x03 \x03(\tR\x16rebuildingBuildConfigs\"Z\n" +
+	"\x16GetTemplateFileRequest\x12#\n" +
+	"\rtemplate_name\x18\x01 \x01(\tR\ftemplateName\x12\x1b\n" +
+	"\tfile_path\x18\x02 \x01(\tR\bfilePath\"\xa5\x01\n" +
+	"\x17GetTemplateFileResponse\x12#\n" +
+	"\rtemplate_name\x18\x01 \x01(\tR\ftemplateName\x12\x1b\n" +
+	"\tfile_path\x18\x02 \x01(\tR\bfilePath\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12\x16\n" +
+	"\x06sha256\x18\x04 \x01(\tR\x06sha256\x12\x16\n" +
+	"\x06source\x18\x05 \x01(\tR\x06source\"\x9d\x01\n" +
+	"\x16PutTemplateFileRequest\x12#\n" +
+	"\rtemplate_name\x18\x01 \x01(\tR\ftemplateName\x12\x1b\n" +
+	"\tfile_path\x18\x02 \x01(\tR\bfilePath\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12'\n" +
+	"\x0fexpected_sha256\x18\x04 \x01(\tR\x0eexpectedSha256\"\xad\x01\n" +
+	"\x17PutTemplateFileResponse\x12#\n" +
+	"\rtemplate_name\x18\x01 \x01(\tR\ftemplateName\x12\x1b\n" +
+	"\tfile_path\x18\x02 \x01(\tR\bfilePath\x12\x16\n" +
+	"\x06sha256\x18\x03 \x01(\tR\x06sha256\x128\n" +
+	"\x18rebuilding_build_configs\x18\x04 \x03(\tR\x16rebuildingBuildConfigs\"9\n" +
 	"\x16ClearBuildCacheRequest\x12\x1f\n" +
 	"\vconfig_name\x18\x01 \x01(\tR\n" +
 	"configName\"l\n" +
@@ -6348,7 +6646,7 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x1dAcknowledgeHealthIssueRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\"\n" +
 	"\facknowledged\x18\x02 \x01(\bR\facknowledged\" \n" +
-	"\x1eAcknowledgeHealthIssueResponse2\xa9+\n" +
+	"\x1eAcknowledgeHealthIssueResponse2\x95-\n" +
 	"\x14StencilBoxApiService\x12S\n" +
 	"\x04Init\x12$.StencilBox.clientapi.v1.InitRequest\x1a%.StencilBox.clientapi.v1.InitResponse\x12c\n" +
 	"\n" +
@@ -6366,6 +6664,8 @@ const file_StencilBox_clientapi_v1_clientapi_proto_rawDesc = "" +
 	"\x0eUpdateDataFile\x12..StencilBox.clientapi.v1.UpdateDataFileRequest\x1a/.StencilBox.clientapi.v1.UpdateDataFileResponse\x12z\n" +
 	"\x11CreateBuildConfig\x121.StencilBox.clientapi.v1.CreateBuildConfigRequest\x1a2.StencilBox.clientapi.v1.CreateBuildConfigResponse\x12q\n" +
 	"\x0eCreateDataFile\x12..StencilBox.clientapi.v1.CreateDataFileRequest\x1a/.StencilBox.clientapi.v1.CreateDataFileResponse\x12t\n" +
+	"\x0fGetTemplateFile\x12/.StencilBox.clientapi.v1.GetTemplateFileRequest\x1a0.StencilBox.clientapi.v1.GetTemplateFileResponse\x12t\n" +
+	"\x0fPutTemplateFile\x12/.StencilBox.clientapi.v1.PutTemplateFileRequest\x1a0.StencilBox.clientapi.v1.PutTemplateFileResponse\x12t\n" +
 	"\x0fClearBuildCache\x12/.StencilBox.clientapi.v1.ClearBuildCacheRequest\x1a0.StencilBox.clientapi.v1.ClearBuildCacheResponse\x12\x9b\x01\n" +
 	"\x1cLoginWithUsernameAndPassword\x12<.StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest\x1a=.StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse\x12Y\n" +
 	"\x06Logout\x12&.StencilBox.clientapi.v1.LogoutRequest\x1a'.StencilBox.clientapi.v1.LogoutResponse\x12q\n" +
@@ -6414,7 +6714,7 @@ func file_StencilBox_clientapi_v1_clientapi_proto_rawDescGZIP() []byte {
 	return file_StencilBox_clientapi_v1_clientapi_proto_rawDescData
 }
 
-var file_StencilBox_clientapi_v1_clientapi_proto_msgTypes = make([]protoimpl.MessageInfo, 111)
+var file_StencilBox_clientapi_v1_clientapi_proto_msgTypes = make([]protoimpl.MessageInfo, 115)
 var file_StencilBox_clientapi_v1_clientapi_proto_goTypes = []any{
 	(*InitRequest)(nil),                          // 0: StencilBox.clientapi.v1.InitRequest
 	(*SearchHints)(nil),                          // 1: StencilBox.clientapi.v1.SearchHints
@@ -6451,86 +6751,90 @@ var file_StencilBox_clientapi_v1_clientapi_proto_goTypes = []any{
 	(*CreateBuildConfigResponse)(nil),            // 32: StencilBox.clientapi.v1.CreateBuildConfigResponse
 	(*CreateDataFileRequest)(nil),                // 33: StencilBox.clientapi.v1.CreateDataFileRequest
 	(*CreateDataFileResponse)(nil),               // 34: StencilBox.clientapi.v1.CreateDataFileResponse
-	(*ClearBuildCacheRequest)(nil),               // 35: StencilBox.clientapi.v1.ClearBuildCacheRequest
-	(*ClearBuildCacheResponse)(nil),              // 36: StencilBox.clientapi.v1.ClearBuildCacheResponse
-	(*LoginWithUsernameAndPasswordRequest)(nil),  // 37: StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
-	(*LoginWithUsernameAndPasswordResponse)(nil), // 38: StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
-	(*LogoutRequest)(nil),                        // 39: StencilBox.clientapi.v1.LogoutRequest
-	(*LogoutResponse)(nil),                       // 40: StencilBox.clientapi.v1.LogoutResponse
-	(*ChangePasswordRequest)(nil),                // 41: StencilBox.clientapi.v1.ChangePasswordRequest
-	(*ChangePasswordResponse)(nil),               // 42: StencilBox.clientapi.v1.ChangePasswordResponse
-	(*IamUser)(nil),                              // 43: StencilBox.clientapi.v1.IamUser
-	(*GetUsersRequest)(nil),                      // 44: StencilBox.clientapi.v1.GetUsersRequest
-	(*GetUsersResponse)(nil),                     // 45: StencilBox.clientapi.v1.GetUsersResponse
-	(*GetUserRequest)(nil),                       // 46: StencilBox.clientapi.v1.GetUserRequest
-	(*GetUserResponse)(nil),                      // 47: StencilBox.clientapi.v1.GetUserResponse
-	(*CreateUserRequest)(nil),                    // 48: StencilBox.clientapi.v1.CreateUserRequest
-	(*CreateUserResponse)(nil),                   // 49: StencilBox.clientapi.v1.CreateUserResponse
-	(*DeleteUserRequest)(nil),                    // 50: StencilBox.clientapi.v1.DeleteUserRequest
-	(*DeleteUserResponse)(nil),                   // 51: StencilBox.clientapi.v1.DeleteUserResponse
-	(*ResetUserPasswordRequest)(nil),             // 52: StencilBox.clientapi.v1.ResetUserPasswordRequest
-	(*ResetUserPasswordResponse)(nil),            // 53: StencilBox.clientapi.v1.ResetUserPasswordResponse
-	(*PermissionAuditRow)(nil),                   // 54: StencilBox.clientapi.v1.PermissionAuditRow
-	(*GetUserAccessRequest)(nil),                 // 55: StencilBox.clientapi.v1.GetUserAccessRequest
-	(*GetUserAccessResponse)(nil),                // 56: StencilBox.clientapi.v1.GetUserAccessResponse
-	(*SetUserGroupsRequest)(nil),                 // 57: StencilBox.clientapi.v1.SetUserGroupsRequest
-	(*SetUserGroupsResponse)(nil),                // 58: StencilBox.clientapi.v1.SetUserGroupsResponse
-	(*GetMyPermissionsAuditRequest)(nil),         // 59: StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
-	(*GetMyPermissionsAuditResponse)(nil),        // 60: StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
-	(*UserGroup)(nil),                            // 61: StencilBox.clientapi.v1.UserGroup
-	(*ListUserGroupsRequest)(nil),                // 62: StencilBox.clientapi.v1.ListUserGroupsRequest
-	(*ListUserGroupsResponse)(nil),               // 63: StencilBox.clientapi.v1.ListUserGroupsResponse
-	(*CreateUserGroupRequest)(nil),               // 64: StencilBox.clientapi.v1.CreateUserGroupRequest
-	(*CreateUserGroupResponse)(nil),              // 65: StencilBox.clientapi.v1.CreateUserGroupResponse
-	(*DeleteUserGroupRequest)(nil),               // 66: StencilBox.clientapi.v1.DeleteUserGroupRequest
-	(*DeleteUserGroupResponse)(nil),              // 67: StencilBox.clientapi.v1.DeleteUserGroupResponse
-	(*GetUserGroupMembersRequest)(nil),           // 68: StencilBox.clientapi.v1.GetUserGroupMembersRequest
-	(*GetUserGroupMembersResponse)(nil),          // 69: StencilBox.clientapi.v1.GetUserGroupMembersResponse
-	(*SetUserGroupMembersRequest)(nil),           // 70: StencilBox.clientapi.v1.SetUserGroupMembersRequest
-	(*SetUserGroupMembersResponse)(nil),          // 71: StencilBox.clientapi.v1.SetUserGroupMembersResponse
-	(*RbacPermission)(nil),                       // 72: StencilBox.clientapi.v1.RbacPermission
-	(*RbacRole)(nil),                             // 73: StencilBox.clientapi.v1.RbacRole
-	(*ListRbacPermissionsRequest)(nil),           // 74: StencilBox.clientapi.v1.ListRbacPermissionsRequest
-	(*ListRbacPermissionsResponse)(nil),          // 75: StencilBox.clientapi.v1.ListRbacPermissionsResponse
-	(*ListRbacRolesRequest)(nil),                 // 76: StencilBox.clientapi.v1.ListRbacRolesRequest
-	(*ListRbacRolesResponse)(nil),                // 77: StencilBox.clientapi.v1.ListRbacRolesResponse
-	(*CreateRbacRoleRequest)(nil),                // 78: StencilBox.clientapi.v1.CreateRbacRoleRequest
-	(*CreateRbacRoleResponse)(nil),               // 79: StencilBox.clientapi.v1.CreateRbacRoleResponse
-	(*UpdateRbacRoleRequest)(nil),                // 80: StencilBox.clientapi.v1.UpdateRbacRoleRequest
-	(*UpdateRbacRoleResponse)(nil),               // 81: StencilBox.clientapi.v1.UpdateRbacRoleResponse
-	(*DeleteRbacRoleRequest)(nil),                // 82: StencilBox.clientapi.v1.DeleteRbacRoleRequest
-	(*DeleteRbacRoleResponse)(nil),               // 83: StencilBox.clientapi.v1.DeleteRbacRoleResponse
-	(*GetUserGroupRbacRolesRequest)(nil),         // 84: StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
-	(*GetUserGroupRbacRolesResponse)(nil),        // 85: StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
-	(*SetUserGroupRbacRolesRequest)(nil),         // 86: StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
-	(*SetUserGroupRbacRolesResponse)(nil),        // 87: StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
-	(*GetRbacRoleGroupsRequest)(nil),             // 88: StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
-	(*GetRbacRoleGroupsResponse)(nil),            // 89: StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
-	(*ApiKey)(nil),                               // 90: StencilBox.clientapi.v1.ApiKey
-	(*ApiKeyScope)(nil),                          // 91: StencilBox.clientapi.v1.ApiKeyScope
-	(*ListApiKeysRequest)(nil),                   // 92: StencilBox.clientapi.v1.ListApiKeysRequest
-	(*ListApiKeysResponse)(nil),                  // 93: StencilBox.clientapi.v1.ListApiKeysResponse
-	(*CreateApiKeyRequest)(nil),                  // 94: StencilBox.clientapi.v1.CreateApiKeyRequest
-	(*CreateApiKeyResponse)(nil),                 // 95: StencilBox.clientapi.v1.CreateApiKeyResponse
-	(*UpdateApiKeyRequest)(nil),                  // 96: StencilBox.clientapi.v1.UpdateApiKeyRequest
-	(*UpdateApiKeyResponse)(nil),                 // 97: StencilBox.clientapi.v1.UpdateApiKeyResponse
-	(*DeleteApiKeyRequest)(nil),                  // 98: StencilBox.clientapi.v1.DeleteApiKeyRequest
-	(*DeleteApiKeyResponse)(nil),                 // 99: StencilBox.clientapi.v1.DeleteApiKeyResponse
-	(*SetDisplayNameRequest)(nil),                // 100: StencilBox.clientapi.v1.SetDisplayNameRequest
-	(*SetDisplayNameResponse)(nil),               // 101: StencilBox.clientapi.v1.SetDisplayNameResponse
-	(*HealthIssue)(nil),                          // 102: StencilBox.clientapi.v1.HealthIssue
-	(*HealthCheckStatus)(nil),                    // 103: StencilBox.clientapi.v1.HealthCheckStatus
-	(*ListHealthIssuesRequest)(nil),              // 104: StencilBox.clientapi.v1.ListHealthIssuesRequest
-	(*ListHealthIssuesResponse)(nil),             // 105: StencilBox.clientapi.v1.ListHealthIssuesResponse
-	(*RunHealthChecksRequest)(nil),               // 106: StencilBox.clientapi.v1.RunHealthChecksRequest
-	(*RunHealthChecksResponse)(nil),              // 107: StencilBox.clientapi.v1.RunHealthChecksResponse
-	(*AcknowledgeHealthIssueRequest)(nil),        // 108: StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
-	(*AcknowledgeHealthIssueResponse)(nil),       // 109: StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
-	nil,                                          // 110: StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
+	(*GetTemplateFileRequest)(nil),               // 35: StencilBox.clientapi.v1.GetTemplateFileRequest
+	(*GetTemplateFileResponse)(nil),              // 36: StencilBox.clientapi.v1.GetTemplateFileResponse
+	(*PutTemplateFileRequest)(nil),               // 37: StencilBox.clientapi.v1.PutTemplateFileRequest
+	(*PutTemplateFileResponse)(nil),              // 38: StencilBox.clientapi.v1.PutTemplateFileResponse
+	(*ClearBuildCacheRequest)(nil),               // 39: StencilBox.clientapi.v1.ClearBuildCacheRequest
+	(*ClearBuildCacheResponse)(nil),              // 40: StencilBox.clientapi.v1.ClearBuildCacheResponse
+	(*LoginWithUsernameAndPasswordRequest)(nil),  // 41: StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
+	(*LoginWithUsernameAndPasswordResponse)(nil), // 42: StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
+	(*LogoutRequest)(nil),                        // 43: StencilBox.clientapi.v1.LogoutRequest
+	(*LogoutResponse)(nil),                       // 44: StencilBox.clientapi.v1.LogoutResponse
+	(*ChangePasswordRequest)(nil),                // 45: StencilBox.clientapi.v1.ChangePasswordRequest
+	(*ChangePasswordResponse)(nil),               // 46: StencilBox.clientapi.v1.ChangePasswordResponse
+	(*IamUser)(nil),                              // 47: StencilBox.clientapi.v1.IamUser
+	(*GetUsersRequest)(nil),                      // 48: StencilBox.clientapi.v1.GetUsersRequest
+	(*GetUsersResponse)(nil),                     // 49: StencilBox.clientapi.v1.GetUsersResponse
+	(*GetUserRequest)(nil),                       // 50: StencilBox.clientapi.v1.GetUserRequest
+	(*GetUserResponse)(nil),                      // 51: StencilBox.clientapi.v1.GetUserResponse
+	(*CreateUserRequest)(nil),                    // 52: StencilBox.clientapi.v1.CreateUserRequest
+	(*CreateUserResponse)(nil),                   // 53: StencilBox.clientapi.v1.CreateUserResponse
+	(*DeleteUserRequest)(nil),                    // 54: StencilBox.clientapi.v1.DeleteUserRequest
+	(*DeleteUserResponse)(nil),                   // 55: StencilBox.clientapi.v1.DeleteUserResponse
+	(*ResetUserPasswordRequest)(nil),             // 56: StencilBox.clientapi.v1.ResetUserPasswordRequest
+	(*ResetUserPasswordResponse)(nil),            // 57: StencilBox.clientapi.v1.ResetUserPasswordResponse
+	(*PermissionAuditRow)(nil),                   // 58: StencilBox.clientapi.v1.PermissionAuditRow
+	(*GetUserAccessRequest)(nil),                 // 59: StencilBox.clientapi.v1.GetUserAccessRequest
+	(*GetUserAccessResponse)(nil),                // 60: StencilBox.clientapi.v1.GetUserAccessResponse
+	(*SetUserGroupsRequest)(nil),                 // 61: StencilBox.clientapi.v1.SetUserGroupsRequest
+	(*SetUserGroupsResponse)(nil),                // 62: StencilBox.clientapi.v1.SetUserGroupsResponse
+	(*GetMyPermissionsAuditRequest)(nil),         // 63: StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
+	(*GetMyPermissionsAuditResponse)(nil),        // 64: StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
+	(*UserGroup)(nil),                            // 65: StencilBox.clientapi.v1.UserGroup
+	(*ListUserGroupsRequest)(nil),                // 66: StencilBox.clientapi.v1.ListUserGroupsRequest
+	(*ListUserGroupsResponse)(nil),               // 67: StencilBox.clientapi.v1.ListUserGroupsResponse
+	(*CreateUserGroupRequest)(nil),               // 68: StencilBox.clientapi.v1.CreateUserGroupRequest
+	(*CreateUserGroupResponse)(nil),              // 69: StencilBox.clientapi.v1.CreateUserGroupResponse
+	(*DeleteUserGroupRequest)(nil),               // 70: StencilBox.clientapi.v1.DeleteUserGroupRequest
+	(*DeleteUserGroupResponse)(nil),              // 71: StencilBox.clientapi.v1.DeleteUserGroupResponse
+	(*GetUserGroupMembersRequest)(nil),           // 72: StencilBox.clientapi.v1.GetUserGroupMembersRequest
+	(*GetUserGroupMembersResponse)(nil),          // 73: StencilBox.clientapi.v1.GetUserGroupMembersResponse
+	(*SetUserGroupMembersRequest)(nil),           // 74: StencilBox.clientapi.v1.SetUserGroupMembersRequest
+	(*SetUserGroupMembersResponse)(nil),          // 75: StencilBox.clientapi.v1.SetUserGroupMembersResponse
+	(*RbacPermission)(nil),                       // 76: StencilBox.clientapi.v1.RbacPermission
+	(*RbacRole)(nil),                             // 77: StencilBox.clientapi.v1.RbacRole
+	(*ListRbacPermissionsRequest)(nil),           // 78: StencilBox.clientapi.v1.ListRbacPermissionsRequest
+	(*ListRbacPermissionsResponse)(nil),          // 79: StencilBox.clientapi.v1.ListRbacPermissionsResponse
+	(*ListRbacRolesRequest)(nil),                 // 80: StencilBox.clientapi.v1.ListRbacRolesRequest
+	(*ListRbacRolesResponse)(nil),                // 81: StencilBox.clientapi.v1.ListRbacRolesResponse
+	(*CreateRbacRoleRequest)(nil),                // 82: StencilBox.clientapi.v1.CreateRbacRoleRequest
+	(*CreateRbacRoleResponse)(nil),               // 83: StencilBox.clientapi.v1.CreateRbacRoleResponse
+	(*UpdateRbacRoleRequest)(nil),                // 84: StencilBox.clientapi.v1.UpdateRbacRoleRequest
+	(*UpdateRbacRoleResponse)(nil),               // 85: StencilBox.clientapi.v1.UpdateRbacRoleResponse
+	(*DeleteRbacRoleRequest)(nil),                // 86: StencilBox.clientapi.v1.DeleteRbacRoleRequest
+	(*DeleteRbacRoleResponse)(nil),               // 87: StencilBox.clientapi.v1.DeleteRbacRoleResponse
+	(*GetUserGroupRbacRolesRequest)(nil),         // 88: StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
+	(*GetUserGroupRbacRolesResponse)(nil),        // 89: StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
+	(*SetUserGroupRbacRolesRequest)(nil),         // 90: StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
+	(*SetUserGroupRbacRolesResponse)(nil),        // 91: StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
+	(*GetRbacRoleGroupsRequest)(nil),             // 92: StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
+	(*GetRbacRoleGroupsResponse)(nil),            // 93: StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
+	(*ApiKey)(nil),                               // 94: StencilBox.clientapi.v1.ApiKey
+	(*ApiKeyScope)(nil),                          // 95: StencilBox.clientapi.v1.ApiKeyScope
+	(*ListApiKeysRequest)(nil),                   // 96: StencilBox.clientapi.v1.ListApiKeysRequest
+	(*ListApiKeysResponse)(nil),                  // 97: StencilBox.clientapi.v1.ListApiKeysResponse
+	(*CreateApiKeyRequest)(nil),                  // 98: StencilBox.clientapi.v1.CreateApiKeyRequest
+	(*CreateApiKeyResponse)(nil),                 // 99: StencilBox.clientapi.v1.CreateApiKeyResponse
+	(*UpdateApiKeyRequest)(nil),                  // 100: StencilBox.clientapi.v1.UpdateApiKeyRequest
+	(*UpdateApiKeyResponse)(nil),                 // 101: StencilBox.clientapi.v1.UpdateApiKeyResponse
+	(*DeleteApiKeyRequest)(nil),                  // 102: StencilBox.clientapi.v1.DeleteApiKeyRequest
+	(*DeleteApiKeyResponse)(nil),                 // 103: StencilBox.clientapi.v1.DeleteApiKeyResponse
+	(*SetDisplayNameRequest)(nil),                // 104: StencilBox.clientapi.v1.SetDisplayNameRequest
+	(*SetDisplayNameResponse)(nil),               // 105: StencilBox.clientapi.v1.SetDisplayNameResponse
+	(*HealthIssue)(nil),                          // 106: StencilBox.clientapi.v1.HealthIssue
+	(*HealthCheckStatus)(nil),                    // 107: StencilBox.clientapi.v1.HealthCheckStatus
+	(*ListHealthIssuesRequest)(nil),              // 108: StencilBox.clientapi.v1.ListHealthIssuesRequest
+	(*ListHealthIssuesResponse)(nil),             // 109: StencilBox.clientapi.v1.ListHealthIssuesResponse
+	(*RunHealthChecksRequest)(nil),               // 110: StencilBox.clientapi.v1.RunHealthChecksRequest
+	(*RunHealthChecksResponse)(nil),              // 111: StencilBox.clientapi.v1.RunHealthChecksResponse
+	(*AcknowledgeHealthIssueRequest)(nil),        // 112: StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
+	(*AcknowledgeHealthIssueResponse)(nil),       // 113: StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
+	nil,                                          // 114: StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
 }
 var file_StencilBox_clientapi_v1_clientapi_proto_depIdxs = []int32{
 	1,   // 0: StencilBox.clientapi.v1.InitResponse.search_hints:type_name -> StencilBox.clientapi.v1.SearchHints
-	110, // 1: StencilBox.clientapi.v1.BuildConfig.datafiles:type_name -> StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
+	114, // 1: StencilBox.clientapi.v1.BuildConfig.datafiles:type_name -> StencilBox.clientapi.v1.BuildConfig.DatafilesEntry
 	3,   // 2: StencilBox.clientapi.v1.GetTemplatesResponse.templates:type_name -> StencilBox.clientapi.v1.Template
 	4,   // 3: StencilBox.clientapi.v1.GetBuildConfigsResponse.build_configs:type_name -> StencilBox.clientapi.v1.BuildConfig
 	4,   // 4: StencilBox.clientapi.v1.GetBuildConfigResponse.build_config:type_name -> StencilBox.clientapi.v1.BuildConfig
@@ -6538,26 +6842,26 @@ var file_StencilBox_clientapi_v1_clientapi_proto_depIdxs = []int32{
 	17,  // 6: StencilBox.clientapi.v1.GetBuildHistoryResponse.entries:type_name -> StencilBox.clientapi.v1.BuildHistoryEntry
 	24,  // 7: StencilBox.clientapi.v1.ListDataFilesResponse.data_files:type_name -> StencilBox.clientapi.v1.DataFile
 	4,   // 8: StencilBox.clientapi.v1.CreateBuildConfigResponse.build_config:type_name -> StencilBox.clientapi.v1.BuildConfig
-	43,  // 9: StencilBox.clientapi.v1.GetUsersResponse.users:type_name -> StencilBox.clientapi.v1.IamUser
-	43,  // 10: StencilBox.clientapi.v1.GetUserResponse.user:type_name -> StencilBox.clientapi.v1.IamUser
-	43,  // 11: StencilBox.clientapi.v1.CreateUserResponse.user:type_name -> StencilBox.clientapi.v1.IamUser
-	54,  // 12: StencilBox.clientapi.v1.GetUserAccessResponse.permissions:type_name -> StencilBox.clientapi.v1.PermissionAuditRow
-	54,  // 13: StencilBox.clientapi.v1.GetMyPermissionsAuditResponse.permissions:type_name -> StencilBox.clientapi.v1.PermissionAuditRow
-	61,  // 14: StencilBox.clientapi.v1.ListUserGroupsResponse.groups:type_name -> StencilBox.clientapi.v1.UserGroup
-	61,  // 15: StencilBox.clientapi.v1.CreateUserGroupResponse.group:type_name -> StencilBox.clientapi.v1.UserGroup
-	72,  // 16: StencilBox.clientapi.v1.ListRbacPermissionsResponse.permissions:type_name -> StencilBox.clientapi.v1.RbacPermission
-	73,  // 17: StencilBox.clientapi.v1.ListRbacRolesResponse.roles:type_name -> StencilBox.clientapi.v1.RbacRole
-	73,  // 18: StencilBox.clientapi.v1.CreateRbacRoleResponse.role:type_name -> StencilBox.clientapi.v1.RbacRole
-	73,  // 19: StencilBox.clientapi.v1.UpdateRbacRoleResponse.role:type_name -> StencilBox.clientapi.v1.RbacRole
-	91,  // 20: StencilBox.clientapi.v1.ApiKey.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
-	90,  // 21: StencilBox.clientapi.v1.ListApiKeysResponse.api_keys:type_name -> StencilBox.clientapi.v1.ApiKey
-	91,  // 22: StencilBox.clientapi.v1.CreateApiKeyRequest.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
-	90,  // 23: StencilBox.clientapi.v1.CreateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
-	91,  // 24: StencilBox.clientapi.v1.UpdateApiKeyRequest.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
-	90,  // 25: StencilBox.clientapi.v1.UpdateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
-	102, // 26: StencilBox.clientapi.v1.ListHealthIssuesResponse.issues:type_name -> StencilBox.clientapi.v1.HealthIssue
-	103, // 27: StencilBox.clientapi.v1.ListHealthIssuesResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
-	103, // 28: StencilBox.clientapi.v1.RunHealthChecksResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
+	47,  // 9: StencilBox.clientapi.v1.GetUsersResponse.users:type_name -> StencilBox.clientapi.v1.IamUser
+	47,  // 10: StencilBox.clientapi.v1.GetUserResponse.user:type_name -> StencilBox.clientapi.v1.IamUser
+	47,  // 11: StencilBox.clientapi.v1.CreateUserResponse.user:type_name -> StencilBox.clientapi.v1.IamUser
+	58,  // 12: StencilBox.clientapi.v1.GetUserAccessResponse.permissions:type_name -> StencilBox.clientapi.v1.PermissionAuditRow
+	58,  // 13: StencilBox.clientapi.v1.GetMyPermissionsAuditResponse.permissions:type_name -> StencilBox.clientapi.v1.PermissionAuditRow
+	65,  // 14: StencilBox.clientapi.v1.ListUserGroupsResponse.groups:type_name -> StencilBox.clientapi.v1.UserGroup
+	65,  // 15: StencilBox.clientapi.v1.CreateUserGroupResponse.group:type_name -> StencilBox.clientapi.v1.UserGroup
+	76,  // 16: StencilBox.clientapi.v1.ListRbacPermissionsResponse.permissions:type_name -> StencilBox.clientapi.v1.RbacPermission
+	77,  // 17: StencilBox.clientapi.v1.ListRbacRolesResponse.roles:type_name -> StencilBox.clientapi.v1.RbacRole
+	77,  // 18: StencilBox.clientapi.v1.CreateRbacRoleResponse.role:type_name -> StencilBox.clientapi.v1.RbacRole
+	77,  // 19: StencilBox.clientapi.v1.UpdateRbacRoleResponse.role:type_name -> StencilBox.clientapi.v1.RbacRole
+	95,  // 20: StencilBox.clientapi.v1.ApiKey.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
+	94,  // 21: StencilBox.clientapi.v1.ListApiKeysResponse.api_keys:type_name -> StencilBox.clientapi.v1.ApiKey
+	95,  // 22: StencilBox.clientapi.v1.CreateApiKeyRequest.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
+	94,  // 23: StencilBox.clientapi.v1.CreateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
+	95,  // 24: StencilBox.clientapi.v1.UpdateApiKeyRequest.scope:type_name -> StencilBox.clientapi.v1.ApiKeyScope
+	94,  // 25: StencilBox.clientapi.v1.UpdateApiKeyResponse.api_key:type_name -> StencilBox.clientapi.v1.ApiKey
+	106, // 26: StencilBox.clientapi.v1.ListHealthIssuesResponse.issues:type_name -> StencilBox.clientapi.v1.HealthIssue
+	107, // 27: StencilBox.clientapi.v1.ListHealthIssuesResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
+	107, // 28: StencilBox.clientapi.v1.RunHealthChecksResponse.checks:type_name -> StencilBox.clientapi.v1.HealthCheckStatus
 	0,   // 29: StencilBox.clientapi.v1.StencilBoxApiService.Init:input_type -> StencilBox.clientapi.v1.InitRequest
 	5,   // 30: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:input_type -> StencilBox.clientapi.v1.BuildRequest
 	7,   // 31: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:input_type -> StencilBox.clientapi.v1.GetTemplatesRequest
@@ -6573,89 +6877,93 @@ var file_StencilBox_clientapi_v1_clientapi_proto_depIdxs = []int32{
 	29,  // 41: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:input_type -> StencilBox.clientapi.v1.UpdateDataFileRequest
 	31,  // 42: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:input_type -> StencilBox.clientapi.v1.CreateBuildConfigRequest
 	33,  // 43: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:input_type -> StencilBox.clientapi.v1.CreateDataFileRequest
-	35,  // 44: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:input_type -> StencilBox.clientapi.v1.ClearBuildCacheRequest
-	37,  // 45: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:input_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
-	39,  // 46: StencilBox.clientapi.v1.StencilBoxApiService.Logout:input_type -> StencilBox.clientapi.v1.LogoutRequest
-	41,  // 47: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:input_type -> StencilBox.clientapi.v1.ChangePasswordRequest
-	44,  // 48: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:input_type -> StencilBox.clientapi.v1.GetUsersRequest
-	46,  // 49: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:input_type -> StencilBox.clientapi.v1.GetUserRequest
-	48,  // 50: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:input_type -> StencilBox.clientapi.v1.CreateUserRequest
-	50,  // 51: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:input_type -> StencilBox.clientapi.v1.DeleteUserRequest
-	52,  // 52: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:input_type -> StencilBox.clientapi.v1.ResetUserPasswordRequest
-	55,  // 53: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:input_type -> StencilBox.clientapi.v1.GetUserAccessRequest
-	57,  // 54: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:input_type -> StencilBox.clientapi.v1.SetUserGroupsRequest
-	59,  // 55: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:input_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
-	62,  // 56: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:input_type -> StencilBox.clientapi.v1.ListUserGroupsRequest
-	64,  // 57: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:input_type -> StencilBox.clientapi.v1.CreateUserGroupRequest
-	66,  // 58: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:input_type -> StencilBox.clientapi.v1.DeleteUserGroupRequest
-	68,  // 59: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:input_type -> StencilBox.clientapi.v1.GetUserGroupMembersRequest
-	70,  // 60: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:input_type -> StencilBox.clientapi.v1.SetUserGroupMembersRequest
-	74,  // 61: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:input_type -> StencilBox.clientapi.v1.ListRbacPermissionsRequest
-	76,  // 62: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:input_type -> StencilBox.clientapi.v1.ListRbacRolesRequest
-	78,  // 63: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:input_type -> StencilBox.clientapi.v1.CreateRbacRoleRequest
-	80,  // 64: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:input_type -> StencilBox.clientapi.v1.UpdateRbacRoleRequest
-	82,  // 65: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:input_type -> StencilBox.clientapi.v1.DeleteRbacRoleRequest
-	84,  // 66: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
-	86,  // 67: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
-	88,  // 68: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:input_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
-	92,  // 69: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:input_type -> StencilBox.clientapi.v1.ListApiKeysRequest
-	94,  // 70: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:input_type -> StencilBox.clientapi.v1.CreateApiKeyRequest
-	96,  // 71: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:input_type -> StencilBox.clientapi.v1.UpdateApiKeyRequest
-	98,  // 72: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:input_type -> StencilBox.clientapi.v1.DeleteApiKeyRequest
-	100, // 73: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:input_type -> StencilBox.clientapi.v1.SetDisplayNameRequest
-	104, // 74: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:input_type -> StencilBox.clientapi.v1.ListHealthIssuesRequest
-	106, // 75: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:input_type -> StencilBox.clientapi.v1.RunHealthChecksRequest
-	108, // 76: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:input_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
-	2,   // 77: StencilBox.clientapi.v1.StencilBoxApiService.Init:output_type -> StencilBox.clientapi.v1.InitResponse
-	6,   // 78: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:output_type -> StencilBox.clientapi.v1.BuildUpdateResponse
-	8,   // 79: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:output_type -> StencilBox.clientapi.v1.GetTemplatesResponse
-	16,  // 80: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:output_type -> StencilBox.clientapi.v1.GetTemplateResponse
-	10,  // 81: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:output_type -> StencilBox.clientapi.v1.GetStatusResponse
-	12,  // 82: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:output_type -> StencilBox.clientapi.v1.GetBuildConfigsResponse
-	14,  // 83: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:output_type -> StencilBox.clientapi.v1.GetBuildConfigResponse
-	19,  // 84: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:output_type -> StencilBox.clientapi.v1.GetBuildHistoryResponse
-	21,  // 85: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:output_type -> StencilBox.clientapi.v1.GetCurrentUserResponse
-	23,  // 86: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:output_type -> StencilBox.clientapi.v1.GitPullResponse
-	26,  // 87: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:output_type -> StencilBox.clientapi.v1.ListDataFilesResponse
-	28,  // 88: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:output_type -> StencilBox.clientapi.v1.GetDataFileResponse
-	30,  // 89: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:output_type -> StencilBox.clientapi.v1.UpdateDataFileResponse
-	32,  // 90: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:output_type -> StencilBox.clientapi.v1.CreateBuildConfigResponse
-	34,  // 91: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:output_type -> StencilBox.clientapi.v1.CreateDataFileResponse
-	36,  // 92: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:output_type -> StencilBox.clientapi.v1.ClearBuildCacheResponse
-	38,  // 93: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:output_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
-	40,  // 94: StencilBox.clientapi.v1.StencilBoxApiService.Logout:output_type -> StencilBox.clientapi.v1.LogoutResponse
-	42,  // 95: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:output_type -> StencilBox.clientapi.v1.ChangePasswordResponse
-	45,  // 96: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:output_type -> StencilBox.clientapi.v1.GetUsersResponse
-	47,  // 97: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:output_type -> StencilBox.clientapi.v1.GetUserResponse
-	49,  // 98: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:output_type -> StencilBox.clientapi.v1.CreateUserResponse
-	51,  // 99: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:output_type -> StencilBox.clientapi.v1.DeleteUserResponse
-	53,  // 100: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:output_type -> StencilBox.clientapi.v1.ResetUserPasswordResponse
-	56,  // 101: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:output_type -> StencilBox.clientapi.v1.GetUserAccessResponse
-	58,  // 102: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:output_type -> StencilBox.clientapi.v1.SetUserGroupsResponse
-	60,  // 103: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:output_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
-	63,  // 104: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:output_type -> StencilBox.clientapi.v1.ListUserGroupsResponse
-	65,  // 105: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:output_type -> StencilBox.clientapi.v1.CreateUserGroupResponse
-	67,  // 106: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:output_type -> StencilBox.clientapi.v1.DeleteUserGroupResponse
-	69,  // 107: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:output_type -> StencilBox.clientapi.v1.GetUserGroupMembersResponse
-	71,  // 108: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:output_type -> StencilBox.clientapi.v1.SetUserGroupMembersResponse
-	75,  // 109: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:output_type -> StencilBox.clientapi.v1.ListRbacPermissionsResponse
-	77,  // 110: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:output_type -> StencilBox.clientapi.v1.ListRbacRolesResponse
-	79,  // 111: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:output_type -> StencilBox.clientapi.v1.CreateRbacRoleResponse
-	81,  // 112: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:output_type -> StencilBox.clientapi.v1.UpdateRbacRoleResponse
-	83,  // 113: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:output_type -> StencilBox.clientapi.v1.DeleteRbacRoleResponse
-	85,  // 114: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
-	87,  // 115: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
-	89,  // 116: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:output_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
-	93,  // 117: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:output_type -> StencilBox.clientapi.v1.ListApiKeysResponse
-	95,  // 118: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:output_type -> StencilBox.clientapi.v1.CreateApiKeyResponse
-	97,  // 119: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:output_type -> StencilBox.clientapi.v1.UpdateApiKeyResponse
-	99,  // 120: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:output_type -> StencilBox.clientapi.v1.DeleteApiKeyResponse
-	101, // 121: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:output_type -> StencilBox.clientapi.v1.SetDisplayNameResponse
-	105, // 122: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:output_type -> StencilBox.clientapi.v1.ListHealthIssuesResponse
-	107, // 123: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:output_type -> StencilBox.clientapi.v1.RunHealthChecksResponse
-	109, // 124: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:output_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
-	77,  // [77:125] is the sub-list for method output_type
-	29,  // [29:77] is the sub-list for method input_type
+	35,  // 44: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplateFile:input_type -> StencilBox.clientapi.v1.GetTemplateFileRequest
+	37,  // 45: StencilBox.clientapi.v1.StencilBoxApiService.PutTemplateFile:input_type -> StencilBox.clientapi.v1.PutTemplateFileRequest
+	39,  // 46: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:input_type -> StencilBox.clientapi.v1.ClearBuildCacheRequest
+	41,  // 47: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:input_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordRequest
+	43,  // 48: StencilBox.clientapi.v1.StencilBoxApiService.Logout:input_type -> StencilBox.clientapi.v1.LogoutRequest
+	45,  // 49: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:input_type -> StencilBox.clientapi.v1.ChangePasswordRequest
+	48,  // 50: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:input_type -> StencilBox.clientapi.v1.GetUsersRequest
+	50,  // 51: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:input_type -> StencilBox.clientapi.v1.GetUserRequest
+	52,  // 52: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:input_type -> StencilBox.clientapi.v1.CreateUserRequest
+	54,  // 53: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:input_type -> StencilBox.clientapi.v1.DeleteUserRequest
+	56,  // 54: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:input_type -> StencilBox.clientapi.v1.ResetUserPasswordRequest
+	59,  // 55: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:input_type -> StencilBox.clientapi.v1.GetUserAccessRequest
+	61,  // 56: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:input_type -> StencilBox.clientapi.v1.SetUserGroupsRequest
+	63,  // 57: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:input_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditRequest
+	66,  // 58: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:input_type -> StencilBox.clientapi.v1.ListUserGroupsRequest
+	68,  // 59: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:input_type -> StencilBox.clientapi.v1.CreateUserGroupRequest
+	70,  // 60: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:input_type -> StencilBox.clientapi.v1.DeleteUserGroupRequest
+	72,  // 61: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:input_type -> StencilBox.clientapi.v1.GetUserGroupMembersRequest
+	74,  // 62: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:input_type -> StencilBox.clientapi.v1.SetUserGroupMembersRequest
+	78,  // 63: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:input_type -> StencilBox.clientapi.v1.ListRbacPermissionsRequest
+	80,  // 64: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:input_type -> StencilBox.clientapi.v1.ListRbacRolesRequest
+	82,  // 65: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:input_type -> StencilBox.clientapi.v1.CreateRbacRoleRequest
+	84,  // 66: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:input_type -> StencilBox.clientapi.v1.UpdateRbacRoleRequest
+	86,  // 67: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:input_type -> StencilBox.clientapi.v1.DeleteRbacRoleRequest
+	88,  // 68: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesRequest
+	90,  // 69: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:input_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesRequest
+	92,  // 70: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:input_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsRequest
+	96,  // 71: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:input_type -> StencilBox.clientapi.v1.ListApiKeysRequest
+	98,  // 72: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:input_type -> StencilBox.clientapi.v1.CreateApiKeyRequest
+	100, // 73: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:input_type -> StencilBox.clientapi.v1.UpdateApiKeyRequest
+	102, // 74: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:input_type -> StencilBox.clientapi.v1.DeleteApiKeyRequest
+	104, // 75: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:input_type -> StencilBox.clientapi.v1.SetDisplayNameRequest
+	108, // 76: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:input_type -> StencilBox.clientapi.v1.ListHealthIssuesRequest
+	110, // 77: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:input_type -> StencilBox.clientapi.v1.RunHealthChecksRequest
+	112, // 78: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:input_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueRequest
+	2,   // 79: StencilBox.clientapi.v1.StencilBoxApiService.Init:output_type -> StencilBox.clientapi.v1.InitResponse
+	6,   // 80: StencilBox.clientapi.v1.StencilBoxApiService.StartBuild:output_type -> StencilBox.clientapi.v1.BuildUpdateResponse
+	8,   // 81: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplates:output_type -> StencilBox.clientapi.v1.GetTemplatesResponse
+	16,  // 82: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplate:output_type -> StencilBox.clientapi.v1.GetTemplateResponse
+	10,  // 83: StencilBox.clientapi.v1.StencilBoxApiService.GetStatus:output_type -> StencilBox.clientapi.v1.GetStatusResponse
+	12,  // 84: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfigs:output_type -> StencilBox.clientapi.v1.GetBuildConfigsResponse
+	14,  // 85: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildConfig:output_type -> StencilBox.clientapi.v1.GetBuildConfigResponse
+	19,  // 86: StencilBox.clientapi.v1.StencilBoxApiService.GetBuildHistory:output_type -> StencilBox.clientapi.v1.GetBuildHistoryResponse
+	21,  // 87: StencilBox.clientapi.v1.StencilBoxApiService.GetCurrentUser:output_type -> StencilBox.clientapi.v1.GetCurrentUserResponse
+	23,  // 88: StencilBox.clientapi.v1.StencilBoxApiService.GitPull:output_type -> StencilBox.clientapi.v1.GitPullResponse
+	26,  // 89: StencilBox.clientapi.v1.StencilBoxApiService.ListDataFiles:output_type -> StencilBox.clientapi.v1.ListDataFilesResponse
+	28,  // 90: StencilBox.clientapi.v1.StencilBoxApiService.GetDataFile:output_type -> StencilBox.clientapi.v1.GetDataFileResponse
+	30,  // 91: StencilBox.clientapi.v1.StencilBoxApiService.UpdateDataFile:output_type -> StencilBox.clientapi.v1.UpdateDataFileResponse
+	32,  // 92: StencilBox.clientapi.v1.StencilBoxApiService.CreateBuildConfig:output_type -> StencilBox.clientapi.v1.CreateBuildConfigResponse
+	34,  // 93: StencilBox.clientapi.v1.StencilBoxApiService.CreateDataFile:output_type -> StencilBox.clientapi.v1.CreateDataFileResponse
+	36,  // 94: StencilBox.clientapi.v1.StencilBoxApiService.GetTemplateFile:output_type -> StencilBox.clientapi.v1.GetTemplateFileResponse
+	38,  // 95: StencilBox.clientapi.v1.StencilBoxApiService.PutTemplateFile:output_type -> StencilBox.clientapi.v1.PutTemplateFileResponse
+	40,  // 96: StencilBox.clientapi.v1.StencilBoxApiService.ClearBuildCache:output_type -> StencilBox.clientapi.v1.ClearBuildCacheResponse
+	42,  // 97: StencilBox.clientapi.v1.StencilBoxApiService.LoginWithUsernameAndPassword:output_type -> StencilBox.clientapi.v1.LoginWithUsernameAndPasswordResponse
+	44,  // 98: StencilBox.clientapi.v1.StencilBoxApiService.Logout:output_type -> StencilBox.clientapi.v1.LogoutResponse
+	46,  // 99: StencilBox.clientapi.v1.StencilBoxApiService.ChangePassword:output_type -> StencilBox.clientapi.v1.ChangePasswordResponse
+	49,  // 100: StencilBox.clientapi.v1.StencilBoxApiService.GetUsers:output_type -> StencilBox.clientapi.v1.GetUsersResponse
+	51,  // 101: StencilBox.clientapi.v1.StencilBoxApiService.GetUser:output_type -> StencilBox.clientapi.v1.GetUserResponse
+	53,  // 102: StencilBox.clientapi.v1.StencilBoxApiService.CreateUser:output_type -> StencilBox.clientapi.v1.CreateUserResponse
+	55,  // 103: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUser:output_type -> StencilBox.clientapi.v1.DeleteUserResponse
+	57,  // 104: StencilBox.clientapi.v1.StencilBoxApiService.ResetUserPassword:output_type -> StencilBox.clientapi.v1.ResetUserPasswordResponse
+	60,  // 105: StencilBox.clientapi.v1.StencilBoxApiService.GetUserAccess:output_type -> StencilBox.clientapi.v1.GetUserAccessResponse
+	62,  // 106: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroups:output_type -> StencilBox.clientapi.v1.SetUserGroupsResponse
+	64,  // 107: StencilBox.clientapi.v1.StencilBoxApiService.GetMyPermissionsAudit:output_type -> StencilBox.clientapi.v1.GetMyPermissionsAuditResponse
+	67,  // 108: StencilBox.clientapi.v1.StencilBoxApiService.ListUserGroups:output_type -> StencilBox.clientapi.v1.ListUserGroupsResponse
+	69,  // 109: StencilBox.clientapi.v1.StencilBoxApiService.CreateUserGroup:output_type -> StencilBox.clientapi.v1.CreateUserGroupResponse
+	71,  // 110: StencilBox.clientapi.v1.StencilBoxApiService.DeleteUserGroup:output_type -> StencilBox.clientapi.v1.DeleteUserGroupResponse
+	73,  // 111: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupMembers:output_type -> StencilBox.clientapi.v1.GetUserGroupMembersResponse
+	75,  // 112: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupMembers:output_type -> StencilBox.clientapi.v1.SetUserGroupMembersResponse
+	79,  // 113: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacPermissions:output_type -> StencilBox.clientapi.v1.ListRbacPermissionsResponse
+	81,  // 114: StencilBox.clientapi.v1.StencilBoxApiService.ListRbacRoles:output_type -> StencilBox.clientapi.v1.ListRbacRolesResponse
+	83,  // 115: StencilBox.clientapi.v1.StencilBoxApiService.CreateRbacRole:output_type -> StencilBox.clientapi.v1.CreateRbacRoleResponse
+	85,  // 116: StencilBox.clientapi.v1.StencilBoxApiService.UpdateRbacRole:output_type -> StencilBox.clientapi.v1.UpdateRbacRoleResponse
+	87,  // 117: StencilBox.clientapi.v1.StencilBoxApiService.DeleteRbacRole:output_type -> StencilBox.clientapi.v1.DeleteRbacRoleResponse
+	89,  // 118: StencilBox.clientapi.v1.StencilBoxApiService.GetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.GetUserGroupRbacRolesResponse
+	91,  // 119: StencilBox.clientapi.v1.StencilBoxApiService.SetUserGroupRbacRoles:output_type -> StencilBox.clientapi.v1.SetUserGroupRbacRolesResponse
+	93,  // 120: StencilBox.clientapi.v1.StencilBoxApiService.GetRbacRoleGroups:output_type -> StencilBox.clientapi.v1.GetRbacRoleGroupsResponse
+	97,  // 121: StencilBox.clientapi.v1.StencilBoxApiService.ListApiKeys:output_type -> StencilBox.clientapi.v1.ListApiKeysResponse
+	99,  // 122: StencilBox.clientapi.v1.StencilBoxApiService.CreateApiKey:output_type -> StencilBox.clientapi.v1.CreateApiKeyResponse
+	101, // 123: StencilBox.clientapi.v1.StencilBoxApiService.UpdateApiKey:output_type -> StencilBox.clientapi.v1.UpdateApiKeyResponse
+	103, // 124: StencilBox.clientapi.v1.StencilBoxApiService.DeleteApiKey:output_type -> StencilBox.clientapi.v1.DeleteApiKeyResponse
+	105, // 125: StencilBox.clientapi.v1.StencilBoxApiService.SetDisplayName:output_type -> StencilBox.clientapi.v1.SetDisplayNameResponse
+	109, // 126: StencilBox.clientapi.v1.StencilBoxApiService.ListHealthIssues:output_type -> StencilBox.clientapi.v1.ListHealthIssuesResponse
+	111, // 127: StencilBox.clientapi.v1.StencilBoxApiService.RunHealthChecks:output_type -> StencilBox.clientapi.v1.RunHealthChecksResponse
+	113, // 128: StencilBox.clientapi.v1.StencilBoxApiService.AcknowledgeHealthIssue:output_type -> StencilBox.clientapi.v1.AcknowledgeHealthIssueResponse
+	79,  // [79:129] is the sub-list for method output_type
+	29,  // [29:79] is the sub-list for method input_type
 	29,  // [29:29] is the sub-list for extension type_name
 	29,  // [29:29] is the sub-list for extension extendee
 	0,   // [0:29] is the sub-list for field type_name
@@ -6672,7 +6980,7 @@ func file_StencilBox_clientapi_v1_clientapi_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_StencilBox_clientapi_v1_clientapi_proto_rawDesc), len(file_StencilBox_clientapi_v1_clientapi_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   111,
+			NumMessages:   115,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

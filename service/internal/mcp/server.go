@@ -1,5 +1,6 @@
 // Package mcp serves an MCP (Model Context Protocol) endpoint at /mcp, so AI assistants and
-// agents can work with StencilBox: list and build build configs, and read and update data files.
+// agents can work with StencilBox: list and build build configs, read and update data files, and
+// read and write custom templates.
 //
 // Every tool calls the Connect API in-process, through the same handler chain as /api, with the
 // caller's Authorization header. Tools therefore get exactly the API's authentication, RBAC and
@@ -53,13 +54,18 @@ func NewHandler(apiHandler http.Handler) http.Handler {
 		server.WithRecovery(),
 		server.WithInstructions("StencilBox builds static sites from templates and YAML data files. "+
 			"A build config names a template and the data files it reads. To change a site, read a data "+
-			"file, edit the YAML, and update it: every build config that uses the file is rebuilt."),
+			"file, edit the YAML, and update it: every build config that uses the file is rebuilt. Custom "+
+			"templates (an index.html Go template and an optional metadata.yaml) can be read and written too."),
 	)
 	registerTools(s, client)
 
 	return server.NewStreamableHTTPServer(s,
 		server.WithEndpointPath(Path),
 		server.WithStateLess(true),
+		// Stateless: there is no session to send server-initiated messages to, so the optional
+		// GET listening stream would only sit open, and hold up graceful shutdown. Refuse it
+		// with 405, as the Streamable HTTP transport allows.
+		server.WithDisableStreaming(true),
 		server.WithDisableLocalhostProtection(true),
 		server.WithHTTPContextFunc(func(ctx context.Context, r *http.Request) context.Context {
 			ctx = context.WithValue(ctx, remoteAddrKey{}, r.RemoteAddr)
@@ -158,6 +164,8 @@ func registerTools(s *server.MCPServer, c apiClient) {
 	registerCreateBuildConfig(s, c)
 	registerCreateDataFile(s, c)
 	registerUpdateDataFile(s, c)
+	registerGetTemplateFile(s, c)
+	registerPutTemplateFile(s, c)
 }
 
 func registerWhoami(s *server.MCPServer, c apiClient) {
@@ -206,7 +214,7 @@ func registerGetBuildConfig(s *server.MCPServer, c apiClient) {
 
 func registerListTemplates(s *server.MCPServer, c apiClient) {
 	s.AddTool(mcp.NewTool("stencilbox_list_templates",
-		mcp.WithDescription("List the site templates available to build configs."),
+		mcp.WithDescription("List the site templates available to build configs: name, source (built-in or custom), description and the build configs that use each."),
 		mcp.WithReadOnlyHintAnnotation(true),
 	), func(ctx context.Context, _ mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		return result(c.GetTemplates(ctx, connect.NewRequest(&pb.GetTemplatesRequest{})))
@@ -354,6 +362,62 @@ func registerUpdateDataFile(s *server.MCPServer, c apiClient) {
 			ExpectedSha256:  req.GetString("expected_sha256", ""),
 		})))
 	})
+}
+
+func registerGetTemplateFile(s *server.MCPServer, c apiClient) {
+	s.AddTool(mcp.NewTool("stencilbox_get_template_file",
+		mcp.WithDescription("Read a file of a template, built-in or custom, eg its index.html or metadata.yaml. "+
+			"The result includes sha256: pass it to stencilbox_put_template_file as expected_sha256."),
+		mcp.WithString("template", mcp.Required(), mcp.Description("Template name, from stencilbox_list_templates")),
+		mcp.WithString("file_path", mcp.Required(), mcp.Description("Path relative to the template's directory, eg \"index.html\"")),
+		mcp.WithReadOnlyHintAnnotation(true),
+	), func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		template, file, errResult := templateAndFile(req)
+		if errResult != nil {
+			return errResult, nil
+		}
+		return result(c.GetTemplateFile(ctx, connect.NewRequest(&pb.GetTemplateFileRequest{TemplateName: template, FilePath: file})))
+	})
+}
+
+func registerPutTemplateFile(s *server.MCPServer, c apiClient) {
+	s.AddTool(mcp.NewTool("stencilbox_put_template_file",
+		mcp.WithDescription("Create or replace a file of a custom template; the template is created if it does not exist. "+
+			"A template needs an index.html (a Go template) and may have a metadata.yaml. Every build config that uses "+
+			"the template is rebuilt. A custom template with a built-in template's name takes priority over it."),
+		mcp.WithString("template", mcp.Required(), mcp.Description("Template name: lower case letters, digits and dashes")),
+		mcp.WithString("file_path", mcp.Required(), mcp.Description("Path relative to the template's directory, eg \"index.html\"")),
+		mcp.WithString("content", mcp.Required(), mcp.Description("The complete new file content")),
+		mcp.WithString("expected_sha256", mcp.Description("sha256 from stencilbox_get_template_file; the write is refused if the file has changed since")),
+		mcp.WithDestructiveHintAnnotation(true),
+	), func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		template, file, errResult := templateAndFile(req)
+		if errResult != nil {
+			return errResult, nil
+		}
+		content, err := req.RequireString("content")
+		if err != nil {
+			return mcp.NewToolResultError(err.Error()), nil
+		}
+		return result(c.PutTemplateFile(ctx, connect.NewRequest(&pb.PutTemplateFileRequest{
+			TemplateName:   template,
+			FilePath:       file,
+			Content:        content,
+			ExpectedSha256: req.GetString("expected_sha256", ""),
+		})))
+	})
+}
+
+func templateAndFile(req mcp.CallToolRequest) (string, string, *mcp.CallToolResult) {
+	template, err := req.RequireString("template")
+	if err != nil {
+		return "", "", mcp.NewToolResultError(err.Error())
+	}
+	file, err := req.RequireString("file_path")
+	if err != nil {
+		return "", "", mcp.NewToolResultError(err.Error())
+	}
+	return template, file, nil
 }
 
 func buildConfigAndDataFile(req mcp.CallToolRequest) (string, string, *mcp.CallToolResult) {
