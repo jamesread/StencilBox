@@ -228,17 +228,20 @@ func (r *buildRun) cloneRepositories() bool {
 }
 
 func (r *buildRun) addTemplateGlobals() {
-	cfg := r.BuildConfig
+	addTemplateGlobals(r.TemplateData, r.BuildConfig, buildRepoHooks(r.BuildConfig, r.UpdateChannel))
+}
 
-	r.TemplateData["hooks"] = buildRepoHooks(cfg, r.UpdateChannel)
-	r.TemplateData["buildconfig"] = cfg
+// addTemplateGlobals adds the values every template receives besides its data files.
+func addTemplateGlobals(data map[string]any, cfg *buildconfigs.BuildConfig, hooks *map[string]string) {
+	data["hooks"] = hooks
+	data["buildconfig"] = cfg
 
 	// Add build date/time and StencilBox version to template data
 	buildTime := time.Now()
-	r.TemplateData["buildDate"] = buildTime.Format(time.RFC3339)
-	r.TemplateData["buildDateFormatted"] = buildTime.Format("January 2, 2006 at 3:04 PM MST")
-	r.TemplateData["version"] = buildinfo.Version
-	r.TemplateData["webuiUrl"] = webuiBuildConfigURL(WebuiUrlBase(), cfg.Name)
+	data["buildDate"] = buildTime.Format(time.RFC3339)
+	data["buildDateFormatted"] = buildTime.Format("January 2, 2006 at 3:04 PM MST")
+	data["version"] = buildinfo.Version
+	data["webuiUrl"] = webuiBuildConfigURL(WebuiUrlBase(), cfg.Name)
 }
 
 func (r *buildRun) renderTemplate() bool {

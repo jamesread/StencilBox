@@ -1,0 +1,101 @@
+= Command line: validate and build
+
+Run without a subcommand, StencilBox starts its web server, data file watcher and startup builds, as it always has. Two subcommands instead do one job and exit, for CI pipelines, pre-commit hooks and testing templates:
+
+[source]
+----
+StencilBox validate [--config-dir DIR] [NAME...]
+StencilBox build --once [--config-dir DIR] [--output-dir DIR] [NAME...]
+----
+
+`NAME` is a build config's `name`, or its file name with or without `.yaml` (for example `homepage` for `buildconfigs/homepage.yaml`). Without any names, every build config is checked or built. Flags may come before or after the names.
+
+`--config-dir` is the directory holding `config.yaml`, `buildconfigs/` and optional `templates/`, the same as the server's `-configdir` flag (which is accepted as an alias). Without it, StencilBox searches the usual locations, such as `/config` in the container.
+
+Neither subcommand needs the database or starts the web server. Set `STENCILBOX_DEBUG=1` to see the detailed build log.
+
+== validate
+
+`validate` checks each build config without building it:
+
+* the build config file parses, with no unknown fields,
+* each data file exists and is valid YAML,
+* the template is found, as a custom template or a built-in one,
+* the template parses, and executes against the data files without an error.
+
+It writes no output, fetches no favicons, clones no repositories and does not run vite, so it is fast and works offline. Each problem is printed on its own line as `<buildconfig>: <file>: <problem>`, and the exit code is 1 if there are any:
+
+[source]
+----
+$ StencilBox validate --config-dir ./config
+homepage: data/sites.yml: invalid YAML: yaml: line 4: did not find expected key
+status: statuspage.yaml: template "status-pgae" not found
+2 problem(s) found in 5 build config(s)
+----
+
+Because favicons are not fetched, a template that depends on the `icon` a build adds to links is checked with the icons you set yourself only.
+
+== build --once
+
+`build --once` builds the build configs one after another, exactly as the server would, prints one line per build config and exits 0 only if every build succeeded:
+
+[source]
+----
+$ StencilBox build --once --config-dir ./config --output-dir ./public
+ok   My links homepage: /home/user/site/public/homepage (512.40 KB)
+FAIL My status dashboard: Error executing template: ...
+1 of 2 build(s) failed
+----
+
+`--output-dir` is where built sites are written. Without it, `STENCILBOX_OUTPUT_DIR` or the usual locations are used, as for the server (`/config/output` in the container). Builds run vite, so use the container image or install the build tools (`make -C var/tools`). Builds made this way are not added to the build history shown in the web UI.
+
+== Pre-commit hook
+
+If your config directory is in git, check it before every commit with https://pre-commit.com[pre-commit]:
+
+..pre-commit-config.yaml
+[source,yaml]
+----
+repos:
+  - repo: local
+    hooks:
+      - id: stencilbox-validate
+        name: StencilBox validate
+        language: system
+        entry: podman run --rm -v ./config:/config:Z ghcr.io/jamesread/stencilbox validate
+        pass_filenames: false
+        files: ^config/
+----
+
+Or as a plain git hook, in `.git/hooks/pre-commit`:
+
+[source,sh]
+----
+#!/bin/sh
+exec podman run --rm -v ./config:/config:Z ghcr.io/jamesread/stencilbox validate
+----
+
+Replace `podman` with `docker` if you use Docker; drop `:Z` if you do not use SELinux.
+
+== CI
+
+The same command works as a CI step. For example, with GitHub Actions:
+
+[source,yaml]
+----
+jobs:
+  stencilbox:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate build configs
+        run: docker run --rm -v ./config:/config ghcr.io/jamesread/stencilbox validate
+      - name: Build sites
+        run: docker run --rm -v ./config:/config ghcr.io/jamesread/stencilbox build --once
+----
+
+The built sites are then in `config/output/`, ready to publish as an artifact or to static hosting.
+
+== Working on StencilBox
+
+From a checkout of StencilBox, `make validate` checks the example build configs in `var/config-skel`, or another directory with `make validate CONFIG_DIR=/path/to/config`.

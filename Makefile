@@ -20,6 +20,9 @@ lint:
 	$(MAKE) -wC service lint
 	$(MAKE) -wC frontend lint
 
+validate:
+	$(MAKE) -wC service validate
+
 integration-test:
 	$(MAKE) -wC integration-tests
 
@@ -42,4 +45,4 @@ gomplate:
 sbom:
 	syft . -o spdx-json=sbom.spdx.json
 
-.PHONY: default service frontend docs gomplate protocol test lint integration-test screenshots sbom
+.PHONY: default service frontend docs gomplate protocol test lint validate integration-test screenshots sbom
