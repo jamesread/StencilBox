@@ -155,7 +155,7 @@ func (r *buildRun) loadTemplate() bool {
 
 	indexPath := filepath.Join(templateDir.Path, "index.html")
 
-	r.tmpl, err = getNewTemplater(r.tempOutputDir).ParseFiles(indexPath)
+	r.tmpl, err = parseTemplateFiles(r.tempOutputDir, indexPath)
 	if err != nil {
 		return r.fail("Failed to parse template: " + err.Error())
 	}

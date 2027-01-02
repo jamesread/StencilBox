@@ -35,7 +35,8 @@ func getNewTemplater(outputDir string) *template.Template {
 		},
 	}
 
-	return template.New("index.html").Funcs(funcMap).Option("missingkey=zero")
+	// Missing keys are blanked when printed; see templatemissing.go.
+	return template.New("index.html").Funcs(funcMap).Funcs(blankMissingFuncs()).Option("missingkey=default")
 }
 
 func renderLinkIconHTML(outputDir, iconPath, cssClass, extraAttrs string) string {

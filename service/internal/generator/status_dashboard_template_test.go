@@ -26,7 +26,7 @@ func fixNow(t *testing.T, at time.Time) {
 func renderStatusDashboard(t *testing.T, dashboard any) string {
 	t.Helper()
 	path := filepath.Join("..", "..", "..", "templates", "status-dashboard", "index.html")
-	tmpl, err := getNewTemplater(t.TempDir()).ParseFiles(path)
+	tmpl, err := parseTemplateFiles(t.TempDir(), path)
 	require.NoError(t, err)
 
 	var buf bytes.Buffer

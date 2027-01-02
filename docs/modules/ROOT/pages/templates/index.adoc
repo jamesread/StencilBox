@@ -42,6 +42,10 @@ layers:
 
 Templates are Go `text/template`s, so values from data files are written into the page exactly as they are. Pass them through `html` (`{{ .title | html }}`), and links through `safeURL` as well (`{{ .url | safeURL | html }}`), so a data file cannot add HTML or scripts to the page. This matters most when other people can edit data files through the web UI, API or MCP.
 
+== Missing keys
+
+A key that is missing from a data file, or set to null, renders as empty text, so `{{ .subtitle }}` and `{{ .site.owner.name }}` print nothing rather than `<no value>` when the data file leaves them out. Comparing a missing key is false, so `{{ if eq .type "item" }}` works without first checking that `type` is there.
+
 The template functions StencilBox adds (`where`, `dueLabel`, `formatDateTime`, `safeURL` and others) are listed on the xref:builtin-templates/status-dashboard.adoc#_template_functions[Status Dashboard] page.
 
 == Built-in template variables
